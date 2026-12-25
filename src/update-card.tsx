@@ -1,7 +1,7 @@
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { applyUpdate, checkForUpdate, closeUpdate, laterUpdate, type UpdateKind, useUpdateAsked } from "./app-update.ts";
+import { applyUpdate, checkForUpdate, closeUpdate, laterUpdate, showHome, type UpdateKind, useUpdateAsked } from "./app-update.ts";
 import { type CardColors, type CardFonts, CardQuestion, cardStyles, type CardWords, systemFonts } from "./card.tsx";
 
 // Its words, in the language of the app
@@ -11,12 +11,14 @@ type Props = {
   colors: CardColors;
   words: (kind: UpdateKind) => UpdateWords;
   fonts?: CardFonts;
+  // Whether the app's home is on screen: a restart is asked for there as soon as its download is over, elsewhere once back in the app
+  home?: boolean;
   // What an app for children puts before the App Store, as Apple wants: a parental gate, calling "onPass" once passed
   Gate?: ComponentType<{ onPass: () => void }>;
 };
 
 // Over any screen: a newer version waiting in the App Store (iPhone), or a restart for what Google Play or the app downloaded, in the words of what it offers
-export function UpdateCard({ colors, words, fonts = systemFonts, Gate }: Props) {
+export function UpdateCard({ colors, words, fonts = systemFonts, home = false, Gate }: Props) {
   const asked = useUpdateAsked();
   const accepted = useRef(false);
   const [gated, setGated] = useState(false);
@@ -32,6 +34,13 @@ export function UpdateCard({ colors, words, fonts = systemFonts, Gate }: Props) 
   useEffect(() => {
     void checkForUpdate();
   }, []);
+  useEffect(() => {
+    showHome(home);
+
+    return () => {
+      showHome(false);
+    };
+  }, [home]);
 
   // A restart happens at once; the App Store's sheet waits for the card to be gone, or it would leave with it
   const accept = () => {
@@ -42,11 +51,11 @@ export function UpdateCard({ colors, words, fonts = systemFonts, Gate }: Props) 
     }
   };
 
-  // The card gone, which only an iPhone waits for
+  // The card gone, which only an iPhone waits for: the store was accepted, whatever a download just over makes the card offer since
   const dismissed = () => {
     if (accepted.current) {
       accepted.current = false;
-      void applyUpdate(shown);
+      void applyUpdate("store");
     }
   };
 

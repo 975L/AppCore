@@ -32,6 +32,7 @@ export const signIn = createSignIn(account);
 
 - The components (`UpdateCard`, `SignInForm`, `WelcomeCard`, `GateForm`, `Placard`) receive the colours, the words and the fonts of the app. A missing look is a parameter to pass, never a copy of the component in the app.
 - `UpdateCard` and `WelcomeCard` are placed once, in the root layout: they show themselves when they have something to say.
+- `UpdateCard` takes `home`, whether the home of the app is on screen (`"/" === usePathname()`): without it, a restart is asked for only when the user comes back to the app.
 
 ## Rules an agent must keep
 

@@ -4,7 +4,7 @@ import type { ReactTestInstance } from "react-test-renderer";
 
 import { stored } from "../testing/stubs/async-storage.ts";
 import { play } from "../testing/stubs/expo-in-app-updates.ts";
-import { latestContext, updates } from "../testing/stubs/expo-updates.ts";
+import { downloaded, latestContext, updates } from "../testing/stubs/expo-updates.ts";
 import { appStateListeners, Platform } from "../testing/stubs/react-native.ts";
 import { button, createElement, during, render, texts } from "./render.ts";
 
@@ -17,10 +17,10 @@ const words = (kind: string) => ({ title: `${kind} title`, text: `${kind} text`,
 let launches = 0;
 
 // The card of a new launch of the app
-async function open(Gate?: Gate): Promise<ReactTestInstance> {
+async function open(Gate?: Gate, home?: boolean): Promise<ReactTestInstance> {
   const { UpdateCard }: Module = await import(`../src/update-card.tsx?launch=${++launches}`);
 
-  return (await render(createElement(UpdateCard, { colors, words, Gate }))).root;
+  return (await render(createElement(UpdateCard, { colors, words, Gate, home }))).root;
 }
 
 const modal = (root: ReactTestInstance) => root.find((node) => "Modal" === (node.type as unknown));
@@ -106,4 +106,41 @@ test("puts the gate before the App Store alone", async () => {
   await press(restart, "Yes");
   assert.equal(gates(restart).length, 0);
   assert.equal(play.completed, 1);
+});
+
+// On the home, nobody has to leave the app and come back to see it
+test("asks for the restart by itself on the home", async () => {
+  latestContext.isUpdatePending = true;
+  assert.equal(modal(await open()).props.visible, false);
+
+  const root = await open(undefined, true);
+  assert.equal(modal(root).props.visible, true);
+  assert.equal(texts(root)[0], "restart title");
+});
+
+// A download over while the store's card fades out never turns the store accepted into a restart
+test("opens the App Store accepted even when a restart comes meanwhile", async () => {
+  play.found = { updateAvailable: true, storeVersion: "2.0.0" };
+  const root = await open(undefined, true);
+  await press(root, "Yes");
+  await during(() => downloaded());
+  assert.equal(texts(root)[0], "restart title");
+
+  await during(() => modal(root).props.onDismiss());
+  assert.equal(play.started.length, 1);
+  assert.equal(updates.reloads, 0);
+});
+
+// The card follows the screens: a download over elsewhere waits for the home, and a card taken away leaves it
+test("asks for the restart once the home is shown", async () => {
+  const { UpdateCard }: Module = await import(`../src/update-card.tsx?launch=${++launches}`);
+  const card = (home: boolean) => createElement(UpdateCard, { colors, words, home });
+  const shown = await render(card(true));
+  await during(() => shown.update(card(false)));
+  await during(() => downloaded());
+  assert.equal(modal(shown.root).props.visible, false);
+
+  await during(() => shown.update(card(true)));
+  assert.equal(modal(shown.root).props.visible, true);
+  await during(() => shown.unmount());
 });

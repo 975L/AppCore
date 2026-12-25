@@ -109,6 +109,7 @@ import { UpdateCard } from "@c975l/app-core/update-card";
 
 - `words` receives `store` (a version waiting in the App Store) or `restart` (a version already downloaded) and returns `title`, `text`, `yes` and `later`
 - `fonts` takes the text styles of the `title`, the `text` and the `button`; without it, the phone's own font is used
+- `home` says whether the home of the app is on screen, `"/" === usePathname()` with Expo Router: the restart is then asked for as soon as the download is over; without it, only when the user comes back to the app
 - `Gate` takes a component shown before the App Store opens, for an app made for children: it calls its `onPass` prop once the parent has passed
 
 ## Account and sign-in

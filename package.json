@@ -1,6 +1,6 @@
 {
   "name": "@c975l/app-core",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "The base of the c975L mobile apps (Expo / React Native): updates, account and sign-in, language, age range, orientation, shared state, cards, parental gate and test tools.",
   "keywords": [
     "expo",

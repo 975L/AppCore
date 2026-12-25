@@ -20,6 +20,10 @@ let offered: string | null = null;
 // Whether Google Play downloaded a version, which the restart installs before any code downloaded in the background
 let storeReady = false;
 
+// Whether a download waits for its restart, and whether the app's home is on screen, where asking for it interrupts nothing
+let restartReady = false;
+let atHome = false;
+
 // Whether the restart was asked this launch, never again before the next one
 let restartAsked = false;
 let checked: Promise<void> | null = null;
@@ -46,13 +50,19 @@ async function offerUpdate(): Promise<void> {
   // Downloaded during an earlier launch, only the restart is left
   if (found.readyToInstall) {
     storeReady = true;
-    askRestart();
+    askWhenFree();
+    offerRestart();
 
     return;
   }
 
   const version = found.storeVersion ?? null;
   if (null === version || version === (await AsyncStorage.getItem(laterKey))) {
+    return;
+  }
+
+  // A restart already on screen is never replaced under the finger: this version is offered at the next launch
+  if (null !== asking.get()) {
     return;
   }
   offered = version;
@@ -67,7 +77,7 @@ async function offerUpdate(): Promise<void> {
     updates.addUpdateListener("updateCancelled", () => void putOff());
     updates.addUpdateListener("updateDownloaded", () => {
       storeReady = true;
-      askOnReturn();
+      askWhenFree();
     });
     await updates.startUpdate(false, { autoComplete: false });
   }
@@ -76,33 +86,47 @@ async function offerUpdate(): Promise<void> {
 // The code downloaded in the background by expo-updates, which only a restart applies: offered the same way, the next launch applying it otherwise
 function watchCodeUpdate() {
   if (latestContext.isUpdatePending) {
-    askOnReturn();
+    askWhenFree();
 
     return;
   }
   const subscription = addUpdatesStateChangeListener(({ context }) => {
     if (context.isUpdatePending) {
       subscription.remove();
-      askOnReturn();
+      askWhenFree();
     }
   });
 }
 
-// The restart is asked when the user comes back to the app, never in the middle of what they are doing; the next launch asks it otherwise
-function askOnReturn() {
-  const subscription = AppState.addEventListener("change", (state) => {
-    if ("active" !== state || "store" === asking.get()) {
-      return;
-    }
-    subscription.remove();
-    if (!restartAsked) {
-      askRestart();
-    }
-  });
+// Told by the card whether the app's home is on screen: a restart waiting is asked for there
+export function showHome(shown: boolean) {
+  atHome = shown;
+  if (atHome) {
+    offerRestart();
+  }
 }
 
-// Shows the restart card, once per launch whatever was downloaded
-function askRestart() {
+// The restart is asked on the home of the app or when the user comes back to it, never in the middle of what they are doing; the next launch asks it otherwise
+function askWhenFree() {
+  if (restartReady) {
+    return;
+  }
+  restartReady = true;
+  AppState.addEventListener("change", (state) => {
+    if ("active" === state) {
+      offerRestart();
+    }
+  });
+  if (atHome) {
+    offerRestart();
+  }
+}
+
+// Shows the restart card, once per launch whatever was downloaded, and never over the store's one
+function offerRestart() {
+  if (!restartReady || restartAsked || null !== asking.get()) {
+    return;
+  }
   restartAsked = true;
   asking.set("restart");
 }

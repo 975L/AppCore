@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.5.0
+
+Restart of an update offered on the home of the app
+
+- `update-card`: `home` prop, the restart asked for as soon as the download is over when the home is on screen, or once back on it (25/12/2026)
+- `app-update`: `showHome()`, and a restart on screen no longer replaced by the store's card (25/12/2026)
+- `update-card`: the App Store accepted opens even when a download ends while the card closes (25/12/2026)
+
 ## v1.4.1
 
 Ways to support the package in the README

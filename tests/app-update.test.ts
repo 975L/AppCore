@@ -219,3 +219,50 @@ test("never replaces the store's card by the restart", async () => {
   comeBack();
   assert.equal(app.useUpdateAsked(), "restart");
 });
+
+// The home on screen interrupts nothing: the restart is asked as soon as the download is over
+test("asks for the restart at once on the home", async () => {
+  const app = await launch();
+  app.showHome(true);
+  await app.checkForUpdate();
+  assert.equal(app.useUpdateAsked(), null);
+  downloaded();
+  assert.equal(app.useUpdateAsked(), "restart");
+});
+
+// Downloaded while another screen is read: the restart waits for the home, and once put off is not asked again there
+test("asks for the restart once back on the home", async () => {
+  const app = await launch();
+  app.showHome(true);
+  await app.checkForUpdate();
+  app.showHome(false);
+  downloaded();
+  assert.equal(app.useUpdateAsked(), null);
+  app.showHome(true);
+  assert.equal(app.useUpdateAsked(), "restart");
+
+  await app.laterUpdate();
+  app.showHome(false);
+  app.showHome(true);
+  comeBack();
+  assert.equal(app.useUpdateAsked(), null);
+});
+
+// A store answering after the restart is asked: the card does not change under the finger, its version is offered at the next launch
+test("never replaces the restart by the store's card", async () => {
+  Platform.OS = "ios";
+  play.found = { updateAvailable: true, storeVersion: "1.2.0" };
+  latestContext.isUpdatePending = true;
+  const app = await launch();
+  app.showHome(true);
+  await app.checkForUpdate();
+  assert.equal(app.useUpdateAsked(), "restart");
+  await app.laterUpdate();
+  assert.equal(stored.size, 0);
+
+  latestContext.isUpdatePending = false;
+  const next = await launch();
+  next.showHome(true);
+  await next.checkForUpdate();
+  assert.equal(next.useUpdateAsked(), "store");
+});
