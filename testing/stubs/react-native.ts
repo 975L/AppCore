@@ -29,3 +29,11 @@ export const Dimensions = {
 export function useWindowDimensions() {
   return { width: 400, height: 800 };
 }
+
+// The views, plain names a test renderer shows with their props
+export const Modal = "Modal";
+export const Pressable = "Pressable";
+export const Text = "Text";
+export const View = "View";
+
+export const StyleSheet = { create: <T>(styles: T): T => styles };

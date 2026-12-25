@@ -25,6 +25,7 @@ jobs:
               with:
                   node-version: 24
                   registry-url: https://registry.npmjs.org
+                  package-manager-cache: false
 
             - name: Tag and package.json agree
               run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
@@ -35,6 +36,6 @@ jobs:
             - name: Tests
               run: npm test
 
-            # The first version is published by hand, npm asking for an existing package before it trusts a repository
+            # A version already on npm is left as it is, so the job can be run again
             - name: Publication
               run: npm view "$(node -p "const p = require('./package.json'); p.name + '@' + p.version")" version || npm publish

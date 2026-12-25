@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import packageJson from "../package.json" with { type: "json" };
@@ -19,4 +19,16 @@ test("declares every module it imports", () => {
   const imported = sources.flatMap((source) => [...source.matchAll(/(?:from |import\()"([^."][^"]*)"/g)].map((match) => match[1]));
 
   assert.deepEqual([...new Set(imported)].filter((name) => !(name in packageJson.peerDependencies)), []);
+});
+
+// What an app imports is what the build writes: the paths of the package lead to a source
+test("exports paths that exist", () => {
+  const root = new URL("../", import.meta.url);
+  const names = readdirSync(new URL("src/", root)).map((file) => file.replace(/\.tsx?$/, ""));
+  assert.equal(new Set(names).size, names.length);
+
+  for (const target of Object.values(packageJson.exports).filter((path) => path.startsWith("./dist/"))) {
+    const source = target.replace("./dist/", "").replace(/\*?\.js$/, target.includes("*") ? "" : ".ts");
+    assert.ok(existsSync(new URL(source, root)), target);
+  }
 });

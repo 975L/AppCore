@@ -4,6 +4,8 @@
 [![npm version](https://img.shields.io/npm/v/@c975l/app-core)](https://www.npmjs.com/package/@c975l/app-core)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/975L/AppCore/badge)](https://scorecard.dev/viewer/?uri=github.com/975L/AppCore)
 
+<p align="center"><img src="https://raw.githubusercontent.com/975L/AppCore/main/.github/images/AppCore.png" alt="AppCore" width="640"></p>
+
 **The base of the c975L mobile apps, built with Expo and React Native.**
 
 > **TL;DR** — AppCore holds what every app needs whatever it does: telling of a new version, turning with a large screen, reading the age range of Google Play, sharing a state between screens, and testing all of it with Node alone. Each module is imported by its own path, so an app installs only the native modules of those it uses.
