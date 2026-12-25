@@ -48,6 +48,14 @@ Then follow the full [installation](#installation) section below.
 - **Using it** — [update card](#update-card) · [account and sign-in](#account-and-sign-in) · [parental gate](#parental-gate) · [opening placard](#opening-placard) · [language](#language) · [bottom space and confetti](#bottom-space-and-confetti) · [orientation](#orientation) · [shared state](#shared-state)
 - **Quality** — [tests](#tests) · [AI agent skills](#ai-agent-skills) · [development](#development) · [license](#license)
 
+> [!TIP]
+> If this package **helps you save development time**:
+>
+> - [**star** it on GitHub](https://github.com/975L/AppCore) — helps others find it
+> - [**open an issue**](https://github.com/975L/AppCore/issues/new) to share how you use it — genuinely useful feedback
+>
+> And if you'd like to support the work directly, the **Sponsor** button at the top of the GitHub page is there for that. Thank you!
+
 ---
 
 ## Modules
