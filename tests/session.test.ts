@@ -53,7 +53,7 @@ test("sends raw bytes as they are", async () => {
   const bytes = new Uint8Array([1, 2]);
   await createSession({ siteUrl }).call("/file", "PUT", bytes);
   assert.equal(calls[0].headers["Content-Type"], "application/octet-stream");
-  assert.equal(calls[0].raw, bytes);
+  assert.equal(calls[0].bytes, bytes);
 });
 
 // The language may have to be read from the phone first

@@ -1,5 +1,5 @@
 {
-  "include": ["src/**", "testing/index.ts"],
+  "include": ["src/**", "testing/index.ts", "testing/site.ts"],
   "extension": [".ts", ".tsx"],
   "reporter": ["text", "lcov"],
   "all": true,

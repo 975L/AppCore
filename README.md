@@ -25,11 +25,14 @@
 | `@c975l/app-core/apple-window` | Apple's own window, on an iPhone | `expo-apple-authentication` |
 | `@c975l/app-core/google-window` | Google's own window, never in an app made for children | `react-native-nitro-google-signin` |
 | `@c975l/app-core/welcome-card` | The card shown after a sign-in, offering the fingerprint once | those of `sign-in` |
+| `@c975l/app-core/gate-form` | The sum a parent solves, in an app made for children | none |
+| `@c975l/app-core/gate` | That sum and its answer, for a screen of your own | none |
 | `@c975l/app-core/orientation` | Upright on a phone, free on a large screen or while a screen asks to turn | `expo-screen-orientation` |
 | `@c975l/app-core/age` | The age range Google Play shares, kept in memory only | `expo-age-range` |
 | `@c975l/app-core/store` | A value held outside the screens, which they all follow | none |
 | `@c975l/app-core/random` | Random letters nobody can guess | `expo-crypto` |
 | `@c975l/app-core/testing` | Stubs of these native modules, for `node --test` | none |
+| `@c975l/app-core/testing/site` | The site and the phone, played by a test | none |
 
 ## Installation
 
@@ -90,6 +93,20 @@ import { WelcomeCard } from "@c975l/app-core/welcome-card";
 <WelcomeCard signIn={signIn} colors={colors} words={welcomeWords} />;
 ```
 
+## Parental gate
+
+```tsx
+import { GateForm } from "@c975l/app-core/gate-form";
+
+<GateForm colors={gateColors} words={gateWords} onPass={() => setOpen(true)} touchTarget={64} />;
+```
+
+- `colors` takes `text`, `field`, `border` and `onField` (the field, its edge and what is typed in it), `main` and `onMain` (the button), and `error`
+- `words` takes `title`, `question` (a function receiving the sum, `13 + 9` for instance), `submit` and `wrong`
+- A wrong answer asks another sum, so answers cannot be tried one after the other
+- `fonts` works as in the update card; `touchTarget` is the height of the field and of the button, 52 by default
+- Wrapped in a component of the app giving it its colours and words, it is the `Gate` of the update card
+
 ## Orientation
 
 ```ts
@@ -130,6 +147,19 @@ node --import ./test/setup.ts --test src/*.test.ts
 ```
 
 A test steers a stub by importing it, `@c975l/app-core/testing/stubs/react-native` for instance. A query string on a module of the app (`./session.ts?test=1`) loads it afresh with every module of the app it imports; the modules of this package stay shared.
+
+`testing/site` plays the site and the phone. The app names its address and its folder of sources, once:
+
+```ts
+import { freshApp as freshFrom, siteAt } from "@c975l/app-core/testing/site";
+
+export const serve = siteAt("https://example.com");
+export const freshApp = () => freshFrom(new URL("../src/", import.meta.url));
+```
+
+- `serve(handler)` answers every call with the `status`, `json` or `text` the handler returns, and gives back the list of the calls made
+- `resetPhone()` empties the phone's storage and cuts the network, `connectPhone(token, identifier)` puts an account in it, a member's by default, `offline` is the handler of a network down
+- `freshApp()` loads the modules of one start, `settle()` and `waitFor(done)` let the background work finish
 
 ## Development
 

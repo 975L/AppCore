@@ -1,7 +1,7 @@
 {
   "name": "@c975l/app-core",
-  "version": "1.1.0",
-  "description": "The base of the c975L mobile apps (Expo / React Native): updates, account and sign-in, age range, orientation, shared state, cards and test stubs.",
+  "version": "1.2.0",
+  "description": "The base of the c975L mobile apps (Expo / React Native): updates, account and sign-in, age range, orientation, shared state, cards, parental gate and test tools.",
   "keywords": [
     "expo",
     "react-native",
@@ -32,6 +32,7 @@
   "sideEffects": false,
   "exports": {
     "./testing": "./dist/testing/index.js",
+    "./testing/site": "./dist/testing/site.js",
     "./testing/stubs/*": "./dist/testing/stubs/*.js",
     "./package.json": "./package.json",
     "./*": "./dist/src/*.js"

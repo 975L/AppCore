@@ -34,6 +34,7 @@ export function useWindowDimensions() {
 export const Modal = "Modal";
 export const Pressable = "Pressable";
 export const Text = "Text";
+export const TextInput = "TextInput";
 export const View = "View";
 
 export const StyleSheet = { create: <T>(styles: T): T => styles };

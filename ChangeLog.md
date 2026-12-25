@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.2.0
+
+Parental gate, site and phone played by the tests
+
+- `gate-form` and `gate`: sum a parent solves before what a child may not open, in the colours, words and size of the app (25/12/2026)
+- `testing/site`: site answering the calls of a test, phone emptied or connected, app loaded afresh (25/12/2026)
+
 ## v1.1.0
 
 Session, account and sign-in shared by the apps
