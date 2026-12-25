@@ -17,6 +17,7 @@ const names = [
   "react-native",
   "react-native-nitro-google-signin",
   "react-native-passkeys",
+  "react-native-reanimated",
   "react-native-safe-area-context",
   "react-native-svg",
 ];

@@ -20,6 +20,7 @@
 - A parental gate for the apps made for children
 - The phone's language, or the one the user chose
 - Screens upright on a phone, free on a tablet
+- An opening placard telling what the app is
 - The small things every app draws: confetti, cards, room under the bar
 - An app's logic tested with Node alone, the site and the phone played by the test
 - Only the native modules of what you import
@@ -44,7 +45,7 @@ Then follow the full [installation](#installation) section below.
 ### Contents
 
 - **Setup** — [modules](#modules) · [installation](#installation)
-- **Using it** — [update card](#update-card) · [account and sign-in](#account-and-sign-in) · [parental gate](#parental-gate) · [language](#language) · [bottom space and confetti](#bottom-space-and-confetti) · [orientation](#orientation) · [shared state](#shared-state)
+- **Using it** — [update card](#update-card) · [account and sign-in](#account-and-sign-in) · [parental gate](#parental-gate) · [opening placard](#opening-placard) · [language](#language) · [bottom space and confetti](#bottom-space-and-confetti) · [orientation](#orientation) · [shared state](#shared-state)
 - **Quality** — [tests](#tests) · [AI agent skills](#ai-agent-skills) · [development](#development) · [license](#license)
 
 ---
@@ -66,6 +67,7 @@ Then follow the full [installation](#installation) section below.
 | `@c975l/app-core/gate-form` | The sum a parent solves, in an app made for children | none |
 | `@c975l/app-core/gate` | That sum and its answer, for a screen of your own | none |
 | `@c975l/app-core/language` | The language of the app, and its words with their names filled in | `expo-localization`, `@react-native-async-storage/async-storage` |
+| `@c975l/app-core/placard` | The logo and the words shown when the app opens | `react-native-reanimated` |
 | `@c975l/app-core/confetti` | A burst of confetti, for a success | none |
 | `@c975l/app-core/bottom-space` | The room left under a scrolling screen | `react-native-safe-area-context` |
 | `@c975l/app-core/orientation` | Upright on a phone, free on a large screen or while a screen asks to turn | `expo-screen-orientation` |
@@ -160,6 +162,28 @@ import { GateForm } from "@c975l/app-core/gate-form";
 - A wrong answer asks another sum, so answers cannot be tried one after the other
 - `fonts` works as in the update card; `touchTarget` is the height of the field and of the button, 52 by default
 - Wrapped in a component of the app giving it its colours and words, it is the `Gate` of the update card
+
+## Opening placard
+
+Laid over the first screen while it loads, in the root layout, which holds whether it is still there:
+
+```tsx
+import { Placard } from "@c975l/app-core/placard";
+
+{placard ? (
+  <Placard
+    logo={<Image source={logo} style={{ width: 180, height: 180 }} accessibilityIgnoresInvertColors />}
+    words={{ title: "Example", tagline: t("placard.tagline"), pitch: t("placard.pitch"), skip: t("placard.skip") }}
+    colors={{ background: "#fff", title: "#1f4d3a", tagline: "#222", pitch: "#666" }}
+    onDone={() => setPlacard(false)}
+  />
+) : null}
+```
+
+- It leaves after `duration`, 4000 milliseconds by default, or at a touch
+- A screen reader says the `title`, the `tagline` and the `pitch`, then `skip` as the hint of that touch
+- `fonts` takes the text styles of the `title`, the `tagline` and the `pitch`; without it, the phone's own font is used
+- On a phone asked for less motion, it appears and leaves without moving
 
 ## Language
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.0
+
+Opening placard shared by the apps
+
+- `placard`: logo, name, tagline and pitch of the app shown at its opening, in its own colours and fonts, left at a touch or once its time is over (25/12/2026)
+- `testing`: stub of Reanimated, switches and phone settings played by a test (25/12/2026)
+
 ## v1.3.2
 
 Publication on npm once the CI of main is green

@@ -37,6 +37,9 @@ export const Linking = {
   async openURL(url: string) {
     openedUrls.push(url);
   },
+  async openSettings() {
+    openedUrls.push("settings:");
+  },
 };
 
 // Whether the phone was asked for less motion, set by a test
@@ -79,6 +82,7 @@ export const Animated = {
 export const ActivityIndicator = "ActivityIndicator";
 export const Modal = "Modal";
 export const Pressable = "Pressable";
+export const Switch = "Switch";
 export const Text = "Text";
 export const TextInput = "TextInput";
 export const View = "View";
