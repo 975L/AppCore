@@ -16,7 +16,8 @@ registerHooks({
       return nextLoad(url, context);
     }
     const { outputText } = ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), {
-      compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext },
+      fileName: fileURLToPath(url),
+      compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext, inlineSourceMap: true },
     });
 
     return { format: "module", source: outputText, shortCircuit: true };

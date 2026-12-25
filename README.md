@@ -3,12 +3,14 @@
 [![GitHub](https://img.shields.io/github/license/975L/AppCore)](https://github.com/975L/AppCore/blob/main/LICENSE)
 [![npm version](https://img.shields.io/npm/v/@c975l/app-core)](https://www.npmjs.com/package/@c975l/app-core)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/975L/AppCore/badge)](https://scorecard.dev/viewer/?uri=github.com/975L/AppCore)
+[![Codacy Grade](https://app.codacy.com/project/badge/Grade/ed446e4562ec4f4db135a8ee03e91710)](https://app.codacy.com/gh/975L/AppCore/dashboard)
+[![Codacy Coverage](https://app.codacy.com/project/badge/Coverage/ed446e4562ec4f4db135a8ee03e91710)](https://app.codacy.com/gh/975L/AppCore/dashboard)
 
 <p align="center"><img src="https://raw.githubusercontent.com/975L/AppCore/main/.github/images/AppCore.png" alt="AppCore" width="640"></p>
 
 **The base of the c975L mobile apps, built with Expo and React Native.**
 
-> **TL;DR** — AppCore holds what every app needs whatever it does: telling of a new version, turning with a large screen, reading the age range of Google Play, sharing a state between screens, and testing all of it with Node alone. Each module is imported by its own path, so an app installs only the native modules of those it uses.
+> **TL;DR** — AppCore holds what every app needs whatever it does: telling of a new version, connecting an account of the site, turning with a large screen, reading the age range of Google Play, sharing a state between screens, and testing all of it with Node alone. Each module is imported by its own path, so an app installs only the native modules of those it uses.
 
 ## What you get
 
@@ -17,6 +19,12 @@
 | `@c975l/app-core/app-update` | Looks for a newer version in the stores, or downloaded in the background | `expo-in-app-updates`, `expo-updates`, `@react-native-async-storage/async-storage` |
 | `@c975l/app-core/update-card` | The card offering that version, over any screen | those of `app-update` |
 | `@c975l/app-core/card` | The look and the question of a card shown over the app | none |
+| `@c975l/app-core/session` | The account connected, and the calls to the site made as it | `expo-secure-store` |
+| `@c975l/app-core/account` | Connecting, disconnecting and deleting that account | those of `session`, `expo-crypto`, `expo-linking`, `expo-web-browser` |
+| `@c975l/app-core/sign-in` | The ways in the site offers, inside the app | those of `account`, `react-native-passkeys`, `@react-native-async-storage/async-storage` |
+| `@c975l/app-core/apple-window` | Apple's own window, on an iPhone | `expo-apple-authentication` |
+| `@c975l/app-core/google-window` | Google's own window, never in an app made for children | `react-native-nitro-google-signin` |
+| `@c975l/app-core/welcome-card` | The card shown after a sign-in, offering the fingerprint once | those of `sign-in` |
 | `@c975l/app-core/orientation` | Upright on a phone, free on a large screen or while a screen asks to turn | `expo-screen-orientation` |
 | `@c975l/app-core/age` | The age range Google Play shares, kept in memory only | `expo-age-range` |
 | `@c975l/app-core/store` | A value held outside the screens, which they all follow | none |
@@ -48,6 +56,39 @@ import { UpdateCard } from "@c975l/app-core/update-card";
 - `words` receives `store` (a version waiting in the App Store) or `restart` (a version already downloaded) and returns `title`, `text`, `yes` and `later`
 - `fonts` takes the text styles of the `title`, the `text` and the `button`; without it, the phone's own font is used
 - `Gate` takes a component shown before the App Store opens, for an app made for children: it calls its `onPass` prop once the parent has passed
+
+## Account and sign-in
+
+They talk to the app routes of a site running [ConfigBundle](https://github.com/975L/ConfigBundle). Each app builds its own, once:
+
+```ts
+import { createAccount } from "@c975l/app-core/account";
+import { appleWindow } from "@c975l/app-core/apple-window";
+import { createSession } from "@c975l/app-core/session";
+import { createSignIn } from "@c975l/app-core/sign-in";
+
+export const session = createSession({ siteUrl: "https://example.com" });
+export const account = createAccount({ session, redirect: "example://account", name: "Example" });
+export const signIn = createSignIn(account, { apple: appleWindow });
+```
+
+- `createSession` also takes `language` (what the site answers in) and `scope` (a choice kept with the account and sent in a header, such as the item being read)
+- `createAccount` also takes `read` (what the site says of the account), `accept` (what the app does once connected), `beforeDisconnect` and `afterDisconnect`
+- `session.call("/items", "GET")` calls `/app/api/items` as the account connected; its last argument takes `token`, `asAccount`, `scope` and `timeout`
+- `createSignIn` takes the windows opening in the app: a provider without one goes through the site's page. `googleWindow(() => iosClientId)` comes from its own module, so an app made for children never loads it, as Google Play requires
+
+What they give the screens:
+
+- `account`: `connect()` through the site's page, answering `connected`, `cancelled` or `failed`; `disconnect()`; `deleteAccount()`, which opens the deletion on the site; `checkAccount()`, which forgets an account the site no longer knows
+- `signIn`: `fetchOffer()` for the ways in to show, `null` leaving the browser alone; `signInWithPasskey()`, `signInWithPassword()`, `signInAsChild()`, `signInWith(provider)` and `signInOnSite()`, each answering a `status`, with the site's `message` when `refused`
+
+Place the card once, in the root layout:
+
+```tsx
+import { WelcomeCard } from "@c975l/app-core/welcome-card";
+
+<WelcomeCard signIn={signIn} colors={colors} words={welcomeWords} />;
+```
 
 ## Orientation
 
@@ -94,11 +135,10 @@ A test steers a stub by importing it, `@c975l/app-core/testing/stubs/react-nativ
 
 ```bash
 npm install
-npm run lint
-npx tsc --noEmit
-npm test
-npm run build
+npm run qa
 ```
+
+`qa` runs the dependency audit, the lint, the types, the tests with their coverage and the build, as GitHub does on each push; each step also runs alone (`npm run lint`, `types`, `test`, `coverage`, `build`).
 
 The package ships compiled JavaScript with its types, as Node does not run TypeScript from `node_modules`. To try a version in an app before it is published, run `npm pack`, then `npm install --no-save` with the archive in the app.
 

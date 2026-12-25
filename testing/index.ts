@@ -4,12 +4,18 @@ import { registerHooks } from "node:module";
 const names = [
   "@react-native-async-storage/async-storage",
   "expo-age-range",
+  "expo-apple-authentication",
   "expo-crypto",
   "expo-in-app-updates",
+  "expo-linking",
   "expo-screen-orientation",
+  "expo-secure-store",
   "expo-updates",
+  "expo-web-browser",
   "react",
   "react-native",
+  "react-native-nitro-google-signin",
+  "react-native-passkeys",
 ];
 
 // The stubs are read as sources in this repository, compiled once installed

@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.1.0
+
+Session, account and sign-in shared by the apps
+
+- `session`: account kept in the keystore, calls to the site made as that account, and an optional scope sent in a header (25/12/2026)
+- `account`: connection through the site's page (PKCE), account forgotten once the site no longer knows it, deletion opened on the site (25/12/2026)
+- `sign-in`: passkey, password, child's pseudo, provider's own window or site's page, as the site offers them (25/12/2026)
+- `apple-window` and `google-window`: each its own module, an app for children never loading Google's (25/12/2026)
+- `welcome-card`: notice of the site and fingerprint offered once after a sign-in (25/12/2026)
+- `testing`: stubs of the keystore, links, browser, passkeys, Apple and Google modules (25/12/2026)
+- Lowest versions of the native modules stated, React 19.3 and React Native 0.88 included (25/12/2026)
+- `npm run qa`: dependencies, lint, types, tests with coverage and build, run by GitHub on each push (25/12/2026)
+- Quality and coverage followed on Codacy (25/12/2026)
+
 ## v1.0.0
 
 Base shared by the c975L mobile apps

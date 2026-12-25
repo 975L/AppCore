@@ -1,7 +1,7 @@
 {
   "name": "@c975l/app-core",
-  "version": "1.0.0",
-  "description": "The base of the c975L mobile apps (Expo / React Native): updates, age range, orientation, shared state, cards and test stubs.",
+  "version": "1.1.0",
+  "description": "The base of the c975L mobile apps (Expo / React Native): updates, account and sign-in, age range, orientation, shared state, cards and test stubs.",
   "keywords": [
     "expo",
     "react-native",
@@ -44,20 +44,30 @@
     "access": "public"
   },
   "scripts": {
+    "audit-deps": "npm audit --audit-level=high",
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "lint": "eslint .",
+    "types": "tsc --noEmit",
     "test": "node --import ./tests/setup.ts --test tests/*.test.ts",
+    "coverage": "c8 npm test",
+    "qa": "npm run audit-deps && npm run lint && npm run types && npm run coverage && npm run build",
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@react-native-async-storage/async-storage": "*",
-    "expo-age-range": "*",
-    "expo-crypto": "*",
-    "expo-in-app-updates": "*",
-    "expo-screen-orientation": "*",
-    "expo-updates": "*",
-    "react": ">=19",
-    "react-native": "*"
+    "@react-native-async-storage/async-storage": ">=2.2.0",
+    "expo-age-range": ">=58.0.0",
+    "expo-apple-authentication": ">=58.0.0",
+    "expo-crypto": ">=58.0.0",
+    "expo-in-app-updates": ">=0.14.0",
+    "expo-linking": ">=58.0.0",
+    "expo-screen-orientation": ">=58.0.0",
+    "expo-secure-store": ">=58.0.0",
+    "expo-updates": ">=58.0.0",
+    "expo-web-browser": ">=58.0.0",
+    "react": ">=19.3.0",
+    "react-native": ">=0.88.0",
+    "react-native-nitro-google-signin": ">=2.3.0",
+    "react-native-passkeys": ">=0.4.0"
   },
   "peerDependenciesMeta": {
     "@react-native-async-storage/async-storage": {
@@ -66,16 +76,34 @@
     "expo-age-range": {
       "optional": true
     },
+    "expo-apple-authentication": {
+      "optional": true
+    },
     "expo-crypto": {
       "optional": true
     },
     "expo-in-app-updates": {
       "optional": true
     },
+    "expo-linking": {
+      "optional": true
+    },
     "expo-screen-orientation": {
       "optional": true
     },
+    "expo-secure-store": {
+      "optional": true
+    },
     "expo-updates": {
+      "optional": true
+    },
+    "expo-web-browser": {
+      "optional": true
+    },
+    "react-native-nitro-google-signin": {
+      "optional": true
+    },
+    "react-native-passkeys": {
       "optional": true
     }
   },
@@ -84,17 +112,25 @@
     "@types/node": "^22.19.0",
     "@types/react": "~19.3.0",
     "@types/react-test-renderer": "~19.3.1",
+    "c8": "^12.0.0",
     "eslint": "^9.0.0",
-    "eslint-config-expo": "~58.0.4",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "expo": "~58.1.5",
     "expo-age-range": "~58.0.3",
+    "expo-apple-authentication": "~58.0.3",
     "expo-crypto": "~58.0.9",
     "expo-in-app-updates": "~0.14.0",
+    "expo-linking": "~58.0.17",
     "expo-screen-orientation": "~58.0.4",
+    "expo-secure-store": "~58.0.4",
     "expo-updates": "~58.0.25",
+    "expo-web-browser": "~58.1.0",
     "react": "19.3.0",
     "react-native": "0.88.2",
+    "react-native-nitro-google-signin": "^2.3.1",
+    "react-native-passkeys": "^0.4.2",
     "react-test-renderer": "19.3.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.64.0"
   }
 }
