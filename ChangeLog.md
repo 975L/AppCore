@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.2.1
+
+Logo of its own, a phone
+
+- Banner showing a phone instead of the brick of the bundles (25/12/2026)
+
 ## v1.2.0
 
 Parental gate, site and phone played by the tests
