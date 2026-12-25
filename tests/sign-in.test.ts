@@ -21,7 +21,9 @@ const appleProvider: Provider = { key: "apple", name: "Apple", clientId: "servic
 let builtId = "";
 
 // The site's answer to a sign-in going through, changed by what a test is about
-const opened = (changes: object = {}) => ({ json: { token: "new-token", identifier: "member@example.com", notice: null, passkey: null, ...changes } });
+const opened = (changes: object = {}) => ({
+  json: { token: "new-token", identifier: "member@example.com", notice: null, passkey: null, ...changes },
+});
 
 // A site answering one sign-in, the nonce and the options asked before it, and nothing of note to the rest
 const site = (path: string, reply: { status?: number; json?: unknown }) => (sent: Sent) => {
@@ -58,8 +60,10 @@ test("reads what the site offers", async () => {
   const { signIn } = start();
   assert.deepEqual(await signIn.fetchOffer(), offer);
 
-  serve(() => ({ status: 404 }));
-  assert.equal(await signIn.fetchOffer(), null);
+  for (const reply of [{ status: 404 }, { json: {} }, { json: null }, { json: { ...offer, register: undefined } }]) {
+    serve(() => reply);
+    assert.equal(await signIn.fetchOffer(), null);
+  }
   serve(offline);
   assert.equal(await signIn.fetchOffer(), null);
 });
@@ -83,8 +87,10 @@ test("says why it was refused", async () => {
   const { signIn, who } = start();
   assert.deepEqual(await signIn.signInWithPassword("a", "b"), { status: "refused", message: "Wrong password." });
 
-  serve(site("password", { status: 500 }));
-  assert.deepEqual(await signIn.signInWithPassword("a", "b"), { status: "failed" });
+  for (const reply of [{ status: 500 }, { status: 422, json: {} }]) {
+    serve(site("password", reply));
+    assert.deepEqual(await signIn.signInWithPassword("a", "b"), { status: "failed" });
+  }
   serve(offline);
   assert.deepEqual(await signIn.signInWithPassword("a", "b"), { status: "failed" });
   assert.equal(await who(), undefined);
@@ -292,6 +298,12 @@ test("fails when the site prepares nothing", async () => {
   const { signIn } = start();
   assert.deepEqual(await signIn.signInWith(googleProvider), { status: "failed" });
   assert.deepEqual(await signIn.signInWithPasskey(), { status: "failed" });
+
+  // An answer without its nonce, or without the token of the account, is no better
+  serve(site("password", opened({ token: undefined })));
+  assert.deepEqual(await signIn.signInWithPassword("a", "b"), { status: "failed" });
+  serve(() => ({ json: {} }));
+  assert.deepEqual(await signIn.signInWith(googleProvider), { status: "failed" });
   assert.equal(google.opened, null);
 });
 

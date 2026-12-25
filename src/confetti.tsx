@@ -29,14 +29,21 @@ export function Confetti({ colors = festive }: { colors?: readonly string[] }) {
   useEffect(() => {
     let shown = true;
     let animation: Animated.CompositeAnimation | undefined;
-    AccessibilityInfo.isReduceMotionEnabled().then((reduced) => {
-      if (reduced || !shown) {
-        return;
-      }
-      setFlying(true);
-      animation = Animated.timing(progress, { toValue: 1, duration: 2600, easing: Easing.out(Easing.quad), useNativeDriver: true });
-      animation.start(() => setFlying(false));
-    });
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((reduced) => {
+        if (reduced || !shown) {
+          return;
+        }
+        setFlying(true);
+        animation = Animated.timing(progress, {
+          toValue: 1,
+          duration: 2600,
+          easing: Easing.out((time) => Easing.quad(time)),
+          useNativeDriver: true,
+        });
+        animation.start(() => setFlying(false));
+      })
+      .catch(() => {});
 
     return () => {
       shown = false;

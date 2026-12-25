@@ -136,8 +136,5 @@ export async function applyUpdate(kind: UpdateKind): Promise<void> {
     return;
   }
   const updates = await loadUpdates();
-  await ("ios" === Platform.OS
-    ? updates?.startUpdate()
-    : updates?.completeUpdate()
-  )?.catch(() => false);
+  await ("ios" === Platform.OS ? updates?.startUpdate() : updates?.completeUpdate())?.catch(() => false);
 }

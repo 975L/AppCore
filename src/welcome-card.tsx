@@ -54,7 +54,7 @@ export function WelcomeCard({ signIn, colors, words, fonts = systemFonts }: Prop
       <View style={cardStyles.veil}>
         <View style={[cardStyles.card, { backgroundColor: colors.surface }]} accessibilityViewIsModal>
           {null !== notice && <Text style={textStyle}>{notice}</Text>}
-          {asking && <CardQuestion words={words} colors={colors} fonts={fonts} onYes={() => add(grant)} busy={busy} />}
+          {asking && <CardQuestion words={words} colors={colors} fonts={fonts} onYes={() => void add(grant)} busy={busy} />}
           {null !== result && <Text style={textStyle}>{result}</Text>}
           <Pressable style={cardStyles.button} onPress={close} disabled={busy} accessibilityRole="button">
             <Text style={[cardStyles.buttonText, fonts.button, { color: colors.text }]}>{asking ? words.later : words.close}</Text>

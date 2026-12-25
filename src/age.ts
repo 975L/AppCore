@@ -10,14 +10,9 @@ export function ageRange(): Promise<AgeRange | null> {
   asked ??=
     "android" === Platform.OS
       ? import("expo-age-range")
-          .then(({ requestAgeRangeAsync }) =>
-            requestAgeRangeAsync({ threshold1: 18 }),
-          )
+          .then(({ requestAgeRangeAsync }) => requestAgeRangeAsync({ threshold1: 18 }))
           .then(
-            ({ lowerBound, upperBound }) =>
-              null === lowerBound && null === upperBound
-                ? null
-                : { lower: lowerBound, upper: upperBound },
+            ({ lowerBound, upperBound }) => (null === lowerBound && null === upperBound ? null : { lower: lowerBound, upper: upperBound }),
             () => null,
           )
       : Promise.resolve(null);

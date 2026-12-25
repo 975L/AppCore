@@ -18,6 +18,7 @@ test("picks the first of the phone's languages the app speaks, its own first one
   assert.equal(pickLanguage(languages, ["EN_us"]), "en");
   assert.equal(pickLanguage(languages, ["de", null, undefined]), "fr");
   assert.equal(pickLanguage(["en", "fr"], []), "en");
+  assert.throws(() => pickLanguage([], ["fr"]), /No language given/);
 
   // Filipino is not Finnish
   assert.equal(pickLanguage(["en", "fi"], ["fil-PH"]), "en");
@@ -74,7 +75,10 @@ test("keeps each choice under the key it is given", async () => {
 
 test("fills the names in, and falls back on the first language for a missing word", () => {
   let spoken: "fr" | "en" = "en";
-  const words = { fr: { hello: "Bonjour {name}, {count} fois", bye: "Au revoir" }, en: { hello: "Hello {name}, {count} times" } as Record<"hello" | "bye", string> };
+  const words = {
+    fr: { hello: "Bonjour {name}, {count} fois", bye: "Au revoir" },
+    en: { hello: "Hello {name}, {count} times" } as Record<"hello" | "bye", string>,
+  };
   const t = createTranslator(words, "fr", () => spoken);
 
   assert.equal(t("hello", { name: "Ada", count: 0 }), "Hello Ada, 0 times");

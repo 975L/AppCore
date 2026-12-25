@@ -3,16 +3,8 @@ import { beforeEach, test } from "node:test";
 
 import { asked } from "../testing/stubs/expo-screen-orientation.ts";
 import { effects } from "../testing/stubs/react.ts";
-import {
-  dimensionsListeners,
-  screen,
-} from "../testing/stubs/react-native.ts";
-import {
-  applyOrientation,
-  followScreen,
-  isLargeScreen,
-  useTurningScreen,
-} from "../src/orientation.ts";
+import { dimensionsListeners, screen } from "../testing/stubs/react-native.ts";
+import { applyOrientation, followScreen, isLargeScreen, useTurningScreen } from "../src/orientation.ts";
 
 beforeEach(() => {
   asked.last = null;

@@ -35,7 +35,10 @@ export type Side = "child" | "member";
 // What the button of a side receives, the side chosen being null until one is
 export type DoorProps = { side: Side; label: string; chosen: Side | null; onPress: () => void; colors: FormColors; fonts: CardFonts };
 
-type SignIn = Pick<SignInOf, "fetchOffer" | "hasPasskeys" | "isNative" | "signInAsChild" | "signInOnSite" | "signInWith" | "signInWithPasskey" | "signInWithPassword">;
+type SignIn = Pick<
+  SignInOf,
+  "fetchOffer" | "hasPasskeys" | "isNative" | "signInAsChild" | "signInOnSite" | "signInWith" | "signInWithPasskey" | "signInWithPassword"
+>;
 type Session = { currentSession: () => Promise<unknown> };
 type Run = (way: () => Promise<Outcome>) => void;
 
@@ -63,7 +66,7 @@ function useOffer(signIn: SignIn) {
   // Asked once the form shows, an answer arriving after it left dropped
   useEffect(() => {
     let shown = true;
-    Promise.all([signIn.fetchOffer(), signIn.hasPasskeys()]).then(([read, held]) => {
+    void Promise.all([signIn.fetchOffer(), signIn.hasPasskeys()]).then(([read, held]) => {
       if (shown) {
         setOffer(read);
         setPasskeys(held && true === read?.passkeys);
@@ -140,7 +143,7 @@ export function SignInForm({ signIn, session, colors, words, childWords, fonts =
 
   return (
     <View style={styles.form} testID="sign-in-form">
-      {null === offer && <Action {...shared} label={words.browser} onPress={() => run(signIn.signInOnSite)} />}
+      {null === offer && <Action {...shared} label={words.browser} onPress={() => void run(signIn.signInOnSite)} />}
       {null !== children && (
         <View style={styles.doors} accessibilityRole="radiogroup">
           <Door side="child" label={children.words.under15} chosen={side} onPress={() => choose("child")} colors={colors} fonts={fonts} />
@@ -153,7 +156,10 @@ export function SignInForm({ signIn, session, colors, words, childWords, fonts =
           key="child"
           label={children.words.pseudo}
           enter={signIn.signInAsChild}
-          links={[[children.words.forgottenPseudo, children.forgotten], [children.words.registerChild, children.register]]}
+          links={[
+            [children.words.forgottenPseudo, children.forgotten],
+            [children.words.registerChild, children.register],
+          ]}
         />
       )}
       {null !== offer && (null === children || "member" === side) && <MemberWays {...shared} offer={offer} passkeys={passkeys} />}
@@ -175,7 +181,13 @@ function MemberWays({ offer, passkeys, ...shared }: Shared & { offer: Offer; pas
     <>
       {passkeys && <Action {...shared} label={words.passkey} onPress={() => run(signIn.signInWithPasskey)} />}
       {providers.map((provider) => (
-        <Action {...shared} key={provider.key} label={words.continueWith(provider.name)} icon={provider.key} onPress={() => run(() => signIn.signInWith(provider))} />
+        <Action
+          {...shared}
+          key={provider.key}
+          label={words.continueWith(provider.name)}
+          icon={provider.key}
+          onPress={() => run(() => signIn.signInWith(provider))}
+        />
       ))}
       {(passkeys || 0 < providers.length) && <Text style={[styles.or, fonts.text, { color: colors.ink }]}>{words.or}</Text>}
       <Credentials
@@ -184,7 +196,10 @@ function MemberWays({ offer, passkeys, ...shared }: Shared & { offer: Offer; pas
         email
         label={words.email}
         enter={signIn.signInWithPassword}
-        links={[[words.forgottenPassword, offer.forgotten], [words.register, offer.register]]}
+        links={[
+          [words.forgottenPassword, offer.forgotten],
+          [words.register, offer.register],
+        ]}
       />
       {undefined !== words.onSite && (
         <Pressable style={styles.link} onPress={() => run(signIn.signInOnSite)} disabled={busy} accessibilityRole="button">
@@ -195,7 +210,12 @@ function MemberWays({ offer, passkeys, ...shared }: Shared & { offer: Offer; pas
   );
 }
 
-type CredentialsProps = Shared & { label: string; email?: boolean; enter: (name: string, password: string) => Promise<Outcome>; links: [string, string][] };
+type CredentialsProps = Shared & {
+  label: string;
+  email?: boolean;
+  enter: (name: string, password: string) => Promise<Outcome>;
+  links: [string, string][];
+};
 
 // The two fields and their button, a member's address or a child's pseudo, named for the phone to fill them in with what it holds for the site, then the pages of the site for who has neither
 function Credentials({ label, email = false, enter, links, ...shared }: CredentialsProps) {
@@ -287,17 +307,32 @@ function Mark({ name }: { name: string }) {
   if ("apple" === name) {
     return (
       <Svg width={20} height={20} viewBox="0 0 24 24">
-        <Path fill="#000000" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
+        <Path
+          fill="#000000"
+          d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
+        />
       </Svg>
     );
   }
 
   return "google" !== name ? null : (
     <Svg width={20} height={20} viewBox="0 0 48 48">
-      <Path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-      <Path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-      <Path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-      <Path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+      <Path
+        fill="#EA4335"
+        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+      />
+      <Path
+        fill="#4285F4"
+        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+      />
+      <Path
+        fill="#FBBC05"
+        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+      />
+      <Path
+        fill="#34A853"
+        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+      />
     </Svg>
   );
 }
@@ -307,7 +342,16 @@ const styles = StyleSheet.create({
   doors: { flexDirection: "row", gap: 12 },
   door: { flex: 1, minHeight: 72, borderWidth: 3, borderRadius: 16, alignItems: "center", justifyContent: "center", padding: 12 },
   doorText: { fontSize: 17, textAlign: "center" },
-  action: { minHeight: 52, borderRadius: 14, flexDirection: "row", gap: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 20, paddingVertical: 10 },
+  action: {
+    minHeight: 52,
+    borderRadius: 14,
+    flexDirection: "row",
+    gap: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+  },
   provider: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#747775" },
   actionText: { fontSize: 17, flexShrink: 1, textAlign: "center" },
   dim: { opacity: 0.5 },

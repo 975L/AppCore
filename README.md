@@ -14,6 +14,43 @@
 
 ## What you get
 
+- A new version offered inside the app, from the stores or over the air
+- An account of the site connected, disconnected and deleted from the app
+- Sign-in by password, fingerprint, Apple or Google, with its form ready to dress
+- A parental gate for the apps made for children
+- The phone's language, or the one the user chose
+- Screens upright on a phone, free on a tablet
+- The small things every app draws: confetti, cards, room under the bar
+- An app's logic tested with Node alone, the site and the phone played by the test
+- Only the native modules of what you import
+
+## Quick start
+
+```bash
+npm install @c975l/app-core
+```
+
+Then follow the full [installation](#installation) section below.
+
+## For AI agents
+
+- **Skills**, read straight from `node_modules/@c975l/app-core/skills/` by a coding agent (see [AI agent skills](#ai-agent-skills)):
+  - [c975l-app-core](skills/c975l-app-core/SKILL.md) — the modules and their factories, as named in the sources, and the mistakes an agent makes about the session, the sign-in and the stubs
+
+## Reference
+
+> **For developers** — each module is imported by its own path, and an app builds its tools once: `createSession()` holds the account and calls the site, `createAccount()` connects it, `createSignIn()` gives the ways in, `createLanguageChoice()` the language, `createStore()` a value shared by the screens. The components take the app's colours, words and fonts. `installStubs()` runs the app's tests without its native modules.
+
+### Contents
+
+- **Setup** — [modules](#modules) · [installation](#installation)
+- **Using it** — [update card](#update-card) · [account and sign-in](#account-and-sign-in) · [parental gate](#parental-gate) · [language](#language) · [bottom space and confetti](#bottom-space-and-confetti) · [orientation](#orientation) · [shared state](#shared-state)
+- **Quality** — [tests](#tests) · [AI agent skills](#ai-agent-skills) · [development](#development) · [license](#license)
+
+---
+
+## Modules
+
 | Module | Role | Native module to install |
 | --- | --- | --- |
 | `@c975l/app-core/app-update` | Looks for a newer version in the stores, or downloaded in the background | `expo-in-app-updates`, `expo-updates`, `@react-native-async-storage/async-storage` |
@@ -205,6 +242,24 @@ export const freshApp = () => freshFrom(new URL("../src/", import.meta.url));
 - `resetPhone()` empties the phone's storage and cuts the network, `connectPhone(token, identifier)` puts an account in it, a member's by default, `offline` is the handler of a network down
 - `freshApp()` loads the modules of one start, `settle()` and `waitFor(done)` let the background work finish
 
+## AI agent skills
+
+The package ships a skill of its own, `skills/c975l-app-core/SKILL.md`, written for the coding agent of the app installing this package rather than for someone modifying it. Point your agent at it:
+
+```text
+node_modules/@c975l/app-core/skills/
+```
+
+It holds what an agent gets wrong when left to its own habits — that a module is imported by its path, that the site is called through the session and never by a `fetch` of the app, that the token stays in the keystore, that Google's window never enters an app made for children, and that a look is a parameter rather than a copied component.
+
+Nothing is copied into your project: the file follows the package at each `npm update`. A user of Claude Code wanting it to load by itself symlinks it into their own skills directory:
+
+```bash
+ln -s ../../node_modules/@c975l/app-core/skills/c975l-app-core .claude/skills/c975l-app-core
+```
+
+`tests/skills.test.ts` keeps the file and this README honest: every module, export, function and path they quote is checked against the sources.
+
 ## Development
 
 ```bash
@@ -212,7 +267,18 @@ npm install
 npm run qa
 ```
 
-`qa` runs the dependency audit, the lint, the types, the tests with their coverage and the build, as GitHub does on each push; each step also runs alone (`npm run lint`, `types`, `test`, `coverage`, `build`).
+`qa` runs, in order, as GitHub does on each push:
+
+| Script | Checks |
+| --- | --- |
+| `audit-deps` | Known vulnerabilities of the dependencies |
+| `format` | Prettier; `format-fix` rewrites the files |
+| `lint` | ESLint: Yoda conditions, complexity, length of the functions |
+| `lint-types` | ESLint with the types: unsafe values, forgotten promises, conditions that never change |
+| `types` | TypeScript, in strict mode |
+| `coverage` | The tests, with their coverage thresholds |
+| `build` | The compiled package, in `dist/` |
+| `pack-check` | publint: the published archive and its exports |
 
 The package ships compiled JavaScript with its types, as Node does not run TypeScript from `node_modules`. To try a version in an app before it is published, run `npm pack`, then `npm install --no-save` with the archive in the app.
 

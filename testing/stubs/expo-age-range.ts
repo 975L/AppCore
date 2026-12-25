@@ -6,9 +6,7 @@ export const play: { answer: () => Promise<Response>; asked: number } = {
   asked: 0,
 };
 
-export function requestAgeRangeAsync(_options: {
-  threshold1: number;
-}): Promise<Response> {
+export function requestAgeRangeAsync(_options: { threshold1: number }): Promise<Response> {
   play.asked++;
 
   return play.answer();

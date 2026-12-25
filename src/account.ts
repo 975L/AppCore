@@ -62,10 +62,13 @@ export function createAccount<S extends Account = Account>(options: AccountOptio
       if (!traded.ok) {
         return null;
       }
-      const { token } = await traded.json();
+      const { token } = (await traded.json()) as { token?: unknown };
+      if ("string" !== typeof token) {
+        return null;
+      }
       const me = await call("/me", "GET", undefined, { token, asAccount: true });
 
-      return me.ok ? read({ ...(await me.json()), token }) : null;
+      return me.ok ? read({ ...((await me.json()) as S & Record<string, unknown>), token }) : null;
     } catch {
       return null;
     }

@@ -45,15 +45,34 @@ export async function hasPasskeys(): Promise<boolean> {
 // The name the site gives this phone among the account's devices
 const phoneName = (): string => ("ios" !== Platform.OS ? "Android" : Platform.isPad ? "iPad" : "iPhone");
 
-// Each module says in its own words that its window was closed: Apple's and Google's by a code, the passkeys' in their message
-function isCancel(error: unknown): boolean {
-  const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown };
+// What a module says of its failure, by a code or in its message
+function saidBy(error: unknown): string {
+  const { code, message } = (error ?? {}) as { code?: string | number; message?: string };
 
-  return /cancel/i.test(`${code ?? ""} ${message ?? ""}`);
+  return `${code ?? ""} ${message ?? ""}`;
 }
 
+// Each module says in its own words that its window was closed: Apple's and Google's by a code, the passkeys' in their message
+const isCancel = (error: unknown): boolean => /cancel/i.test(saidBy(error));
+
 // Android's word for a phone holding no key of the site
-const isWithoutKey = (error: unknown): boolean => /NoCredentials/.test(String((error as { message?: unknown })?.message));
+const isWithoutKey = (error: unknown): boolean => saidBy(error).includes("NoCredentials");
+
+// A text the site may have left out of its answer
+function textIn(answer: Record<string, unknown>, key: string): string | null {
+  const value = answer[key];
+
+  return "string" === typeof value ? value : null;
+}
+
+// What the site offers, null when its answer lacks what the form shows
+function offerIn(answer: unknown): Offer | null {
+  const offer = answer as Partial<Offer> | null;
+
+  return Array.isArray(offer?.providers) && "string" === typeof offer.register && "string" === typeof offer.forgotten
+    ? (offer as Offer)
+    : null;
+}
 
 // What every way in goes through: the site's answer opening the account, and the welcome that follows
 function createEntry<S extends Account>({ accept, call, connect, phoneLabel, read }: AccountOf<S>) {
@@ -91,14 +110,19 @@ function createEntry<S extends Account>({ accept, call, connect, phoneLabel, rea
       return inBrowser(provider);
     }
     if (422 === response.status) {
-      return { status: "refused", message: (await response.json()).message };
+      const { message } = (await response.json()) as { message?: unknown };
+
+      return "string" === typeof message ? { status: "refused", message } : { status: "failed" };
     }
     if (!response.ok) {
       return { status: "failed" };
     }
-    const answer = await response.json();
+    const answer = (await response.json()) as S & Record<string, unknown>;
+    if ("string" !== typeof answer.token) {
+      return { status: "failed" };
+    }
     await accept(read(answer));
-    await greet(answer.notice ?? null, answer.passkey ?? null);
+    await greet(textIn(answer, "notice"), textIn(answer, "passkey"));
 
     return { status: "connected" };
   }
@@ -118,7 +142,7 @@ const createPasskeys = ({ attempt, call, enter }: Entry) => ({
       if (!asked.ok) {
         return { status: "failed" };
       }
-      const credential = await get(await asked.json()).catch((error: unknown) => {
+      const credential = await get((await asked.json()) as Parameters<typeof get>[0]).catch((error: unknown) => {
         if (isCancel(error) || isWithoutKey(error)) {
           return null;
         }
@@ -141,7 +165,7 @@ const createPasskeys = ({ attempt, call, enter }: Entry) => ({
       if (!asked.ok) {
         return { status: "failed" };
       }
-      const credential = await create(await asked.json());
+      const credential = await create((await asked.json()) as Parameters<typeof create>[0]);
       if (null === credential) {
         return { status: "cancelled" };
       }
@@ -180,7 +204,7 @@ export function createSignIn<S extends Account = Account>(account: AccountOf<S>,
       try {
         const response = await call("/login", "GET");
 
-        return response.ok ? await response.json() : null;
+        return response.ok ? offerIn(await response.json()) : null;
       } catch {
         return null;
       }
@@ -200,14 +224,19 @@ export function createSignIn<S extends Account = Account>(account: AccountOf<S>,
     // A provider: its window in the app, whose answer the site checks, or the site's page for it in the browser
     signInWith: (provider: Provider): Promise<Outcome> =>
       attempt(async () => {
-        if (!isNative(provider)) {
+        const window = windows[provider.key];
+        if (true !== window?.opens(provider)) {
           return inBrowser(provider.key);
         }
         const asked = await call("/login/nonce", "POST", {});
         if (!asked.ok) {
           return { status: "failed" };
         }
-        const token = await windows[provider.key].ask(provider, (await asked.json()).nonce);
+        const { nonce } = (await asked.json()) as { nonce?: unknown };
+        if ("string" !== typeof nonce) {
+          return { status: "failed" };
+        }
+        const token = await window.ask(provider, nonce);
 
         return null === token ? { status: "cancelled" } : enter(`provider/${provider.key}`, { token }, provider.key);
       }),

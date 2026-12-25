@@ -4,8 +4,14 @@ import { test } from "node:test";
 import { isSolved, makeChallenge } from "../src/gate.ts";
 
 test("asks a sum and knows its answer", () => {
-  assert.deepEqual(makeChallenge(() => 0), { question: "13 + 9", answer: 22 });
-  assert.deepEqual(makeChallenge(() => 0.99), { question: "19 + 7", answer: 26 });
+  assert.deepEqual(
+    makeChallenge(() => 0),
+    { question: "13 + 9", answer: 22 },
+  );
+  assert.deepEqual(
+    makeChallenge(() => 0.99),
+    { question: "19 + 7", answer: 26 },
+  );
 });
 
 // A sum without a carry is one a young child may solve

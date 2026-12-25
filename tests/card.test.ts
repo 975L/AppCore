@@ -36,5 +36,8 @@ test("takes the fonts of the app", async () => {
   const fonts = { title: { fontFamily: "A" }, text: { fontFamily: "B" }, button: { fontFamily: "C" } };
   const { root } = await render(createElement(CardQuestion, { words, colors, fonts, onYes: () => {} }));
   const styles = root.findAll((node) => "Text" === (node.type as unknown)).map((node) => node.props.style);
-  assert.deepEqual(styles.map((style) => style[1]), [fonts.title, fonts.text, fonts.button]);
+  assert.deepEqual(
+    styles.map((style) => style[1]),
+    [fonts.title, fonts.text, fonts.button],
+  );
 });

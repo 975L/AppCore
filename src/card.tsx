@@ -24,14 +24,31 @@ export const cardStyles = StyleSheet.create({
 });
 
 // The question of a card, its button dimmed while busy
-export function CardQuestion({ words, colors, fonts = systemFonts, onYes, busy = false }: { words: CardWords; colors: CardColors; fonts?: CardFonts; onYes: () => void; busy?: boolean }) {
+export function CardQuestion({
+  words,
+  colors,
+  fonts = systemFonts,
+  onYes,
+  busy = false,
+}: {
+  words: CardWords;
+  colors: CardColors;
+  fonts?: CardFonts;
+  onYes: () => void;
+  busy?: boolean;
+}) {
   return (
     <>
       <Text style={[cardStyles.title, fonts.title, { color: colors.text }]} accessibilityRole="header">
         {words.title}
       </Text>
       <Text style={[cardStyles.text, fonts.text, { color: colors.text }]}>{words.text}</Text>
-      <Pressable style={[cardStyles.button, { backgroundColor: colors.main }, busy && cardStyles.dim]} onPress={onYes} disabled={busy} accessibilityRole="button">
+      <Pressable
+        style={[cardStyles.button, { backgroundColor: colors.main }, busy && cardStyles.dim]}
+        onPress={onYes}
+        disabled={busy}
+        accessibilityRole="button"
+      >
         <Text style={[cardStyles.buttonText, fonts.button, { color: colors.onMain }]}>{words.yes}</Text>
       </Pressable>
     </>

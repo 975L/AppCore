@@ -49,7 +49,7 @@ export function createSession<S extends Account = Account>({ siteUrl, language, 
   const loaded: Promise<void> = Promise.all([
     SecureStore.getItemAsync(sessionKey).then((stored) => {
       if (null !== stored) {
-        session.set(JSON.parse(stored));
+        session.set(JSON.parse(stored) as S);
       }
     }),
     undefined === scope ? null : SecureStore.getItemAsync(scope.key).then((stored) => chosen.set(stored)),

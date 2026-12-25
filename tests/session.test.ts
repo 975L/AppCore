@@ -61,7 +61,10 @@ test("speaks the language of the app", async () => {
   const calls = serve(() => ({}));
   await createSession({ siteUrl, language: () => "fr" }).call("/item", "GET");
   await createSession({ siteUrl, language: async () => "es" }).call("/item", "GET");
-  assert.deepEqual(calls.map((sent) => sent.headers["Accept-Language"]), ["fr", "es"]);
+  assert.deepEqual(
+    calls.map((sent) => sent.headers["Accept-Language"]),
+    ["fr", "es"],
+  );
 });
 
 // A site taking the call without ever answering
@@ -90,7 +93,10 @@ test("names the scope chosen", async () => {
   await session.call("/item", "GET");
   await session.call("/item", "GET", undefined, { asAccount: true });
   await session.call("/item", "GET", undefined, { scope: "group-3" });
-  assert.deepEqual(calls.slice(1).map((sent) => sent.headers["X-Group"]), ["group-2", undefined, "group-3"]);
+  assert.deepEqual(
+    calls.slice(1).map((sent) => sent.headers["X-Group"]),
+    ["group-2", undefined, "group-3"],
+  );
 
   const next = createSession({ siteUrl, scope: { key: "group", header: "X-Group" } });
   assert.equal(await next.currentScope(), "group-2");

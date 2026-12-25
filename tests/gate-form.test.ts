@@ -14,10 +14,17 @@ const field = (root: ReactTestInstance) => root.find((node) => "TextInput" === (
 
 // The sum asked, read from the screen as a parent does
 const answerTo = (root: ReactTestInstance) =>
-  String(String(texts(root)[1]).match(/\d+/g)?.reduce((sum, part) => sum + Number(part), 0));
+  String(
+    String(texts(root)[1])
+      .match(/\d+/g)
+      ?.reduce((sum, part) => sum + Number(part), 0),
+  );
 
 test("opens on the right answer, by the button or the keyboard", async () => {
-  for (const send of [(root: ReactTestInstance) => button(root, "Confirm").props.onPress(), (root: ReactTestInstance) => field(root).props.onSubmitEditing()]) {
+  for (const send of [
+    (root: ReactTestInstance) => button(root, "Confirm").props.onPress(),
+    (root: ReactTestInstance) => field(root).props.onSubmitEditing(),
+  ]) {
     let passed = 0;
     const { root } = await render(createElement(GateForm, { colors, words, onPass: () => (passed += 1) }));
     await during(() => field(root).props.onChangeText(answerTo(root)));

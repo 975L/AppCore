@@ -73,7 +73,12 @@ export function UpdateCard({ colors, words, fonts = systemFonts, Gate }: Props) 
       ) : (
         <View style={cardStyles.veil}>
           <View style={[cardStyles.card, { backgroundColor: colors.surface }]} accessibilityViewIsModal>
-            <CardQuestion words={said} colors={colors} fonts={fonts} onYes={toStore && undefined !== Gate ? () => setGated(true) : accept} />
+            <CardQuestion
+              words={said}
+              colors={colors}
+              fonts={fonts}
+              onYes={toStore && undefined !== Gate ? () => setGated(true) : accept}
+            />
             {later}
           </View>
         </View>

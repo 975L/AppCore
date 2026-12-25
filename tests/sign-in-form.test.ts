@@ -22,7 +22,13 @@ const words = {
   failed: "No answer",
   passkeyUnknown: "Key unknown",
 };
-const childWords = { under15: "Under 15", over15: "15 or over", pseudo: "Pseudo", forgottenPseudo: "Pseudo forgotten", registerChild: "Create a child's account" };
+const childWords = {
+  under15: "Under 15",
+  over15: "15 or over",
+  pseudo: "Pseudo",
+  forgottenPseudo: "Pseudo forgotten",
+  registerChild: "Create a child's account",
+};
 const provider = (key: string, name: string): Provider => ({ key, name, clientId: null, iosClientId: null, android: true });
 const plain: Offer = { passkeys: false, providers: [], register: "https://site.test/register", forgotten: "https://site.test/forgotten" };
 const children = { forgotten: "https://site.test/child/forgotten", register: "https://site.test/child/register" };
@@ -35,11 +41,13 @@ const session = { currentSession: async () => connected };
 
 // The app's sign-in, on a site offering this
 function signInOn(offer: Offer | null, held = false) {
-  const way = (name: string) => async (...given: unknown[]) => {
-    tried.push([name, ...given].join(" "));
+  const way =
+    (name: string) =>
+    async (...given: unknown[]) => {
+      tried.push([name, ...given].join(" "));
 
-    return outcome;
-  };
+      return outcome;
+    };
 
   return {
     fetchOffer: async () => offer,
@@ -112,9 +120,19 @@ test("signs a member in with an address and a password, by the button or the key
 });
 
 test("offers the phone's key and every provider the site has", async () => {
-  const offer = { ...plain, passkeys: true, providers: [provider("google", "Google"), provider("apple", "Apple"), provider("other", "Other")] };
+  const offer = {
+    ...plain,
+    passkeys: true,
+    providers: [provider("google", "Google"), provider("apple", "Apple"), provider("other", "Other")],
+  };
   const root = await show(offer, {}, true);
-  assert.deepEqual(texts(root).slice(0, 5), ["Use the fingerprint", "Continue with Google", "Continue with Apple", "Continue with Other", "or"]);
+  assert.deepEqual(texts(root).slice(0, 5), [
+    "Use the fingerprint",
+    "Continue with Google",
+    "Continue with Apple",
+    "Continue with Other",
+    "or",
+  ]);
 
   await press(root, "Use the fingerprint");
   await press(root, "Continue with Google");
@@ -125,7 +143,10 @@ test("offers the phone's key and every provider the site has", async () => {
 });
 
 test("leaves a provider without a window to the site's page once the app names it", async () => {
-  const root = await show({ ...plain, providers: [provider("google", "Google"), provider("apple", "Apple")] }, { words: { ...words, onSite: "Another way, on the site" } });
+  const root = await show(
+    { ...plain, providers: [provider("google", "Google"), provider("apple", "Apple")] },
+    { words: { ...words, onSite: "Another way, on the site" } },
+  );
   assert.ok(texts(root).includes("Continue with Apple"));
   assert.ok(!texts(root).includes("Continue with Google"));
 

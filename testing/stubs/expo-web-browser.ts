@@ -9,10 +9,7 @@ export const browser: {
   missing: false,
 };
 
-export function openAuthSessionAsync(
-  url: string,
-  redirect: string,
-): Promise<Result> {
+export function openAuthSessionAsync(url: string, redirect: string): Promise<Result> {
   return browser.answer(url, redirect);
 }
 

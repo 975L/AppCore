@@ -19,13 +19,14 @@ const sentTo = (address: string, input: unknown, init: RequestInit = {}): Sent =
   path: String(input).replace(address, ""),
   method: init.method ?? "GET",
   headers: (init.headers ?? {}) as Record<string, string>,
-  body: "string" === typeof init.body ? JSON.parse(init.body) : undefined,
+  body: "string" === typeof init.body ? (JSON.parse(init.body) as Record<string, unknown>) : undefined,
   bytes: init.body instanceof Uint8Array ? init.body : undefined,
   signal: init.signal ?? undefined,
 });
 
 // The site the app talks to, played by a test: every call is kept and answered by the test's handler, throwing in it being the network down
-export const siteAt = (address: string) =>
+export const siteAt =
+  (address: string) =>
   (answer: (sent: Sent) => Reply | Promise<Reply>): Sent[] => {
     const calls: Sent[] = [];
     globalThis.fetch = async (input, init) => {

@@ -19,9 +19,7 @@ export function applyOrientation() {
   const change =
     turning || isLargeScreen(width, height)
       ? ScreenOrientation.unlockAsync()
-      : ScreenOrientation.lockAsync(
-          ScreenOrientation.OrientationLock.PORTRAIT_UP,
-        );
+      : ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
   change.catch(() => {});
 }
 

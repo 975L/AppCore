@@ -39,7 +39,10 @@ test("says what the site had to say", async () => {
 
 // Said on the card, which the member then closes
 test("adds the phone and says how it went", async () => {
-  for (const [status, said] of [["connected", "Done"], ["failed", "Failed"]] as const) {
+  for (const [status, said] of [
+    ["connected", "Done"],
+    ["failed", "Failed"],
+  ] as const) {
     const { root, calls, press } = await open({ notice: null, grant: "grant-1" }, async () => ({ status }));
     assert.deepEqual(texts(root), ["Title", "Text", "Yes", "Later"]);
     await press("Yes");

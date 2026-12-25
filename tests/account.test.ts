@@ -30,7 +30,9 @@ function agree(state?: string): URL[] {
 }
 
 // The site trading its code for a token, then saying whose it is
-const trading = (sent: Sent) => ({ json: "/token" === sent.path ? { token: "new-token" } : { identifier: "member@example.com", extra: true } });
+const trading = (sent: Sent) => ({
+  json: "/token" === sent.path ? { token: "new-token" } : { identifier: "member@example.com", extra: true },
+});
 
 beforeEach(resetPhone);
 
@@ -84,7 +86,12 @@ test("trusts only the answer to its own request", async () => {
 
 test("fails when the site refuses, cannot be reached or the phone keeps nothing", async () => {
   agree();
-  for (const answer of [() => ({ status: 422 }), (sent: Sent) => ("/me" === sent.path ? { status: 401 } : trading(sent)), offline]) {
+  for (const answer of [
+    () => ({ status: 422 }),
+    () => ({ json: {} }),
+    (sent: Sent) => ("/me" === sent.path ? { status: 401 } : trading(sent)),
+    offline,
+  ]) {
     serve(answer);
     const { account, session } = start();
     assert.equal(await account.connect(), "failed");
@@ -132,7 +139,11 @@ test("has nothing to revoke when signed out", async () => {
 
 // Only the site saying it does not know the token forgets the account
 test("forgets an account the site no longer knows", async () => {
-  for (const [answer, kept] of [[() => ({ status: 401 }), false], [() => ({}), true], [offline, true]] as const) {
+  for (const [answer, kept] of [
+    [() => ({ status: 401 }), false],
+    [() => ({}), true],
+    [offline, true],
+  ] as const) {
     connectPhone();
     serve(answer);
     let told = 0;

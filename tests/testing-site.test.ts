@@ -10,16 +10,25 @@ const serve = siteAt("https://example.com");
 beforeEach(resetPhone);
 
 test("keeps the calls and answers them", async () => {
-  const calls = serve(({ path }) => ("/empty" === path ? { status: 204 } : "/page" === path ? { text: "<p>" } : { status: 201, json: { id: 1 } }));
+  const calls = serve(({ path }) =>
+    "/empty" === path ? { status: 204 } : "/page" === path ? { text: "<p>" } : { status: 201, json: { id: 1 } },
+  );
 
-  const created = await fetch("https://example.com/items", { method: "POST", headers: { "X-Item": "1" }, body: JSON.stringify({ name: "item-1" }) });
+  const created = await fetch("https://example.com/items", {
+    method: "POST",
+    headers: { "X-Item": "1" },
+    body: JSON.stringify({ name: "item-1" }),
+  });
   assert.equal(created.status, 201);
   assert.deepEqual(await created.json(), { id: 1 });
   assert.equal((await fetch("https://example.com/empty")).status, 204);
   assert.equal(await (await fetch("https://example.com/page")).text(), "<p>");
   await fetch("https://example.com/file", { method: "PUT", body: new Uint8Array([1, 2]) });
 
-  assert.deepEqual(calls.map(({ method, path }) => `${method} ${path}`), ["POST /items", "GET /empty", "GET /page", "PUT /file"]);
+  assert.deepEqual(
+    calls.map(({ method, path }) => `${method} ${path}`),
+    ["POST /items", "GET /empty", "GET /page", "PUT /file"],
+  );
   assert.deepEqual([calls[0].body, calls[0].headers], [{ name: "item-1" }, { "X-Item": "1" }]);
   assert.deepEqual([calls[3].body, calls[3].bytes], [undefined, new Uint8Array([1, 2])]);
 });
@@ -52,5 +61,8 @@ test("waits for what runs in the background", async () => {
 
   setTimeout(() => (done = false), 5);
   await waitFor(() => !done);
-  await assert.rejects(waitFor(() => done, 10), /Waited in vain/);
+  await assert.rejects(
+    waitFor(() => done, 10),
+    /Waited in vain/,
+  );
 });

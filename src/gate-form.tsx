@@ -46,7 +46,12 @@ export function GateForm({ colors, words, onPass, fonts = systemFonts, touchTarg
       </Text>
       <Text style={[styles.sum, fonts.title, { color: colors.text }]}>{question}</Text>
       <TextInput
-        style={[styles.sum, styles.field, fonts.title, { height: touchTarget, backgroundColor: colors.field, borderColor: colors.border, color: colors.onField }]}
+        style={[
+          styles.sum,
+          styles.field,
+          fonts.title,
+          { height: touchTarget, backgroundColor: colors.field, borderColor: colors.border, color: colors.onField },
+        ]}
         value={typed}
         onChangeText={setTyped}
         onSubmitEditing={submit}
@@ -60,7 +65,11 @@ export function GateForm({ colors, words, onPass, fonts = systemFonts, touchTarg
           {words.wrong}
         </Text>
       )}
-      <Pressable style={[styles.button, { minHeight: touchTarget, borderRadius: touchTarget / 2, backgroundColor: colors.main }]} onPress={submit} accessibilityRole="button">
+      <Pressable
+        style={[styles.button, { minHeight: touchTarget, borderRadius: touchTarget / 2, backgroundColor: colors.main }]}
+        onPress={submit}
+        accessibilityRole="button"
+      >
         <Text style={[styles.buttonText, fonts.button, { color: colors.onMain }]}>{words.submit}</Text>
       </Pressable>
     </View>

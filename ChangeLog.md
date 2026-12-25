@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.3.1
+
+Agent skill shipped, typed lint and stricter answers of the site
+
+- Skill for the coding agents of the apps, shipped in the package and checked by a test (25/12/2026)
+- `account` and `sign-in`: an answer of the site without its token, nonce or message ends as a failure (25/12/2026)
+- `sign-in`: an incomplete offer of the site leaves the browser alone (25/12/2026)
+- `language`: an empty list of languages refused at once (25/12/2026)
+- Lint with the types, Prettier and check of the published archive added to `npm run qa` and to the CI (25/12/2026)
+- README in the shape of the bundles', with a quick start, a table of contents and its AI agents section (25/12/2026)
+
 ## v1.3.0
 
 Sign-in form, language, confetti and bottom space shared by the apps
