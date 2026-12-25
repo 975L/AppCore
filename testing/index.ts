@@ -8,6 +8,7 @@ const names = [
   "expo-crypto",
   "expo-in-app-updates",
   "expo-linking",
+  "expo-localization",
   "expo-screen-orientation",
   "expo-secure-store",
   "expo-updates",
@@ -16,6 +17,8 @@ const names = [
   "react-native",
   "react-native-nitro-google-signin",
   "react-native-passkeys",
+  "react-native-safe-area-context",
+  "react-native-svg",
 ];
 
 // The stubs are read as sources in this repository, compiled once installed

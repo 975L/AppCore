@@ -1,0 +1,57 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getLocales } from "expo-localization";
+
+import { createStore } from "./store.ts";
+
+// The first of the phone's languages the app speaks, the app's first one otherwise
+export function pickLanguage<L extends string>(languages: readonly L[], codes: readonly (string | null | undefined)[]): L {
+  for (const code of codes) {
+    const base = (code ?? "").split(/[-_]/)[0].toLowerCase();
+    const spoken = languages.find((language) => base === language);
+    if (undefined !== spoken) {
+      return spoken;
+    }
+  }
+
+  return languages[0];
+}
+
+// The language of the phone, or the one its settings give this app, among those the app speaks
+export const phoneLanguage = <L extends string>(languages: readonly L[]): L =>
+  pickLanguage(languages, getLocales().map((locale) => locale.languageCode));
+
+// The language chosen in the app and kept on the phone, the phone's own until one is chosen. Created once, by the app's own language module
+export function createLanguageChoice<L extends string>(languages: readonly L[], storageKey = "language") {
+  const current = createStore<L>(phoneLanguage(languages));
+  let chosen = false;
+
+  return {
+    get: current.get,
+    use: current.use,
+
+    // Settled once the choice of an earlier visit was read, a value the app does not speak being left aside, as is one read after a new choice
+    loaded: AsyncStorage.getItem(storageKey)
+      .then((stored) => {
+        const kept = languages.find((language) => stored === language);
+        if (undefined !== kept && !chosen) {
+          current.set(kept);
+        }
+      })
+      .catch(() => {}),
+
+    // Speaks another language, for good
+    async choose(next: L): Promise<void> {
+      chosen = true;
+      current.set(next);
+      await AsyncStorage.setItem(storageKey, next).catch(() => {});
+    },
+  };
+}
+
+// Gives the app its "t": a word in the language spoken, its {names} filled in, the fallback's standing in for a missing translation
+export function createTranslator<L extends string, K extends string>(words: Record<L, Record<K, string>>, fallback: L, spoken: () => L) {
+  return (key: K, values: Record<string, string | number> = {}, language: L = spoken()): string =>
+    (words[language][key] ?? words[fallback][key]).replace(/\{(\w+)\}/g, (all, name: string) =>
+      undefined === values[name] ? all : String(values[name]),
+    );
+}

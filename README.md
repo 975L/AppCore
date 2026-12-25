@@ -10,7 +10,7 @@
 
 **The base of the c975L mobile apps, built with Expo and React Native.**
 
-> **TL;DR** — AppCore holds what every app needs whatever it does: telling of a new version, connecting an account of the site, turning with a large screen, reading the age range of Google Play, sharing a state between screens, and testing all of it with Node alone. Each module is imported by its own path, so an app installs only the native modules of those it uses.
+> **TL;DR** — AppCore holds what every app needs whatever it does: telling of a new version, connecting an account of the site, speaking the phone's language, turning with a large screen, reading the age range of Google Play, sharing a state between screens, and testing all of it with Node alone. Each module is imported by its own path, so an app installs only the native modules of those it uses.
 
 ## What you get
 
@@ -22,11 +22,15 @@
 | `@c975l/app-core/session` | The account connected, and the calls to the site made as it | `expo-secure-store` |
 | `@c975l/app-core/account` | Connecting, disconnecting and deleting that account | those of `session`, `expo-crypto`, `expo-linking`, `expo-web-browser` |
 | `@c975l/app-core/sign-in` | The ways in the site offers, inside the app | those of `account`, `react-native-passkeys`, `@react-native-async-storage/async-storage` |
+| `@c975l/app-core/sign-in-form` | The form showing those ways in | those of `sign-in`, `react-native-svg` |
 | `@c975l/app-core/apple-window` | Apple's own window, on an iPhone | `expo-apple-authentication` |
 | `@c975l/app-core/google-window` | Google's own window, never in an app made for children | `react-native-nitro-google-signin` |
 | `@c975l/app-core/welcome-card` | The card shown after a sign-in, offering the fingerprint once | those of `sign-in` |
 | `@c975l/app-core/gate-form` | The sum a parent solves, in an app made for children | none |
 | `@c975l/app-core/gate` | That sum and its answer, for a screen of your own | none |
+| `@c975l/app-core/language` | The language of the app, and its words with their names filled in | `expo-localization`, `@react-native-async-storage/async-storage` |
+| `@c975l/app-core/confetti` | A burst of confetti, for a success | none |
+| `@c975l/app-core/bottom-space` | The room left under a scrolling screen | `react-native-safe-area-context` |
 | `@c975l/app-core/orientation` | Upright on a phone, free on a large screen or while a screen asks to turn | `expo-screen-orientation` |
 | `@c975l/app-core/age` | The age range Google Play shares, kept in memory only | `expo-age-range` |
 | `@c975l/app-core/store` | A value held outside the screens, which they all follow | none |
@@ -85,7 +89,20 @@ What they give the screens:
 - `account`: `connect()` through the site's page, answering `connected`, `cancelled` or `failed`; `disconnect()`; `deleteAccount()`, which opens the deletion on the site; `checkAccount()`, which forgets an account the site no longer knows
 - `signIn`: `fetchOffer()` for the ways in to show, `null` leaving the browser alone; `signInWithPasskey()`, `signInWithPassword()`, `signInAsChild()`, `signInWith(provider)` and `signInOnSite()`, each answering a `status`, with the site's `message` when `refused`
 
-Place the card once, in the root layout:
+The form shows those ways in, and nothing the site does not offer:
+
+```tsx
+import { SignInForm } from "@c975l/app-core/sign-in-form";
+
+<SignInForm signIn={signIn} session={session} colors={formColors} words={formWords} childWords={childWords} />;
+```
+
+- `colors` takes `main` and `onMain` (the buttons), `ink` (the words on the screen), `field` and `fieldInk` (the fields), and `error`
+- `words` takes the types of `FormWords`. Its `onSite` is optional: once given, a provider without a window in the app is left to a link to the site's page, as an app made for children needs
+- `childWords` (`ChildWords`) offers a child to sign in with a pseudo where the site has children's profiles; leave it out on a screen for adults
+- `Door` replaces the button of each side, receiving `DoorProps`; `fonts` works as in the update card
+
+Place the card following a sign-in once, in the root layout:
 
 ```tsx
 import { WelcomeCard } from "@c975l/app-core/welcome-card";
@@ -106,6 +123,33 @@ import { GateForm } from "@c975l/app-core/gate-form";
 - A wrong answer asks another sum, so answers cannot be tried one after the other
 - `fonts` works as in the update card; `touchTarget` is the height of the field and of the button, 52 by default
 - Wrapped in a component of the app giving it its colours and words, it is the `Gate` of the update card
+
+## Language
+
+```ts
+import { createLanguageChoice, createTranslator } from "@c975l/app-core/language";
+
+const choice = createLanguageChoice(["fr", "en"]);
+export const t = createTranslator(words, "fr", choice.get);
+
+t("greeting", { name: "Ada" }); // "Hello {name}" gives "Hello Ada"
+```
+
+- `createLanguageChoice(languages, storageKey)` starts in the phone's language, the first of the list when the app does not speak it, then keeps the one chosen: `get()`, `use()` in a component, `choose(language)`, and `loaded`, settled once the earlier choice was read
+- An app without a choice of its own takes `phoneLanguage(languages)` alone
+- `createTranslator(words, fallback, language)` gives the fallback's word for a missing one; a third argument of `t` says a word in another language
+
+## Bottom space and confetti
+
+```tsx
+import { useBottomSpace } from "@c975l/app-core/bottom-space";
+import { Confetti } from "@c975l/app-core/confetti";
+
+const bottom = useBottomSpace(24); // { paddingBottom }, for contentContainerStyle
+```
+
+- An app with a bottom bar of its own wraps its screens in `<BarShown.Provider value>`, the bar then covering the phone's
+- `<Confetti colors={[...]} />` plays once when it shows, over its parent; its colours are optional, and a phone asked for less motion shows none
 
 ## Orientation
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.3.0
+
+Sign-in form, language, confetti and bottom space shared by the apps
+
+- `sign-in-form`: ways in the site offers, drawn in the colours, words and fonts of the app, a child and a member each behind their own button (25/12/2026)
+- `language`: phone's language among those of the app, choice kept on the phone, words with their names filled in (25/12/2026)
+- `confetti`: burst thrown once, left out on a phone asked for less motion (25/12/2026)
+- `bottom-space`: room left under a scrolling screen, above the phone's navigation bar or the app's own (25/12/2026)
+- `testing`: stubs of the languages, drawings, safe area, animations and links (25/12/2026)
+
 ## v1.2.1
 
 Logo of its own, a phone

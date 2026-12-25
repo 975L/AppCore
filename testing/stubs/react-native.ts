@@ -30,11 +30,57 @@ export function useWindowDimensions() {
   return { width: 400, height: 800 };
 }
 
+// The pages opened outside the app
+export const openedUrls: string[] = [];
+
+export const Linking = {
+  async openURL(url: string) {
+    openedUrls.push(url);
+  },
+};
+
+// Whether the phone was asked for less motion, set by a test
+export const motion = { reduced: false };
+
+export const AccessibilityInfo = { isReduceMotionEnabled: async () => motion.reduced };
+
+export const Easing = { out: (easing: unknown) => easing, quad: "quad" };
+
+// The animations under way, each ended by a test calling it
+export const animations = new Set<() => void>();
+
+// A value whose place between two others is kept as asked, for a test to read it
+class AnimatedValue {
+  interpolate(range: object) {
+    return range;
+  }
+}
+
+export const Animated = {
+  Value: AnimatedValue,
+  View: "Animated.View",
+  timing(_value: AnimatedValue, _options: object) {
+    let end = () => {};
+
+    return {
+      start(done?: () => void) {
+        end = () => {
+          animations.delete(end);
+          done?.();
+        };
+        animations.add(end);
+      },
+      stop: () => end(),
+    };
+  },
+};
+
 // The views, plain names a test renderer shows with their props
+export const ActivityIndicator = "ActivityIndicator";
 export const Modal = "Modal";
 export const Pressable = "Pressable";
 export const Text = "Text";
 export const TextInput = "TextInput";
 export const View = "View";
 
-export const StyleSheet = { create: <T>(styles: T): T => styles };
+export const StyleSheet = { absoluteFill: {}, create: <T>(styles: T): T => styles };
