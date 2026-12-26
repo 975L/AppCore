@@ -1,8 +1,8 @@
-import { type ComponentType, useEffect, useRef, useState } from "react";
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { type ComponentType, useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { applyUpdate, checkForUpdate, closeUpdate, laterUpdate, showHome, type UpdateKind, useUpdateAsked } from "./app-update.ts";
-import { type CardColors, type CardFonts, CardQuestion, cardStyles, type CardWords, systemFonts } from "./card.tsx";
+import { type CardColors, type CardFonts, CardOver, CardQuestion, cardStyles, type CardWords, systemFonts } from "./card.tsx";
 
 // Its words, in the language of the app
 export type UpdateWords = CardWords & { later: string };
@@ -20,7 +20,6 @@ type Props = {
 // Over any screen: a newer version waiting in the App Store (iPhone), or a restart for what Google Play or the app downloaded, in the words of what it offers
 export function UpdateCard({ colors, words, fonts = systemFonts, home = false, Gate }: Props) {
   const asked = useUpdateAsked();
-  const accepted = useRef(false);
   const [gated, setGated] = useState(false);
 
   // The kind last offered, kept while the card fades out
@@ -42,21 +41,10 @@ export function UpdateCard({ colors, words, fonts = systemFonts, home = false, G
     };
   }, [home]);
 
-  // A restart happens at once; the App Store's sheet waits for the card to be gone, or it would leave with it
+  // The kind accepted is applied, whatever a download just over makes the card offer since
   const accept = () => {
-    accepted.current = "ios" === Platform.OS && toStore;
     closeUpdate();
-    if (!accepted.current) {
-      void applyUpdate(shown);
-    }
-  };
-
-  // The card gone, which only an iPhone waits for: the store was accepted, whatever a download just over makes the card offer since
-  const dismissed = () => {
-    if (accepted.current) {
-      accepted.current = false;
-      void applyUpdate("store");
-    }
+    void applyUpdate(shown);
   };
 
   const later = (
@@ -66,14 +54,7 @@ export function UpdateCard({ colors, words, fonts = systemFonts, home = false, G
   );
 
   return (
-    <Modal
-      visible={null !== asked}
-      transparent
-      animationType="fade"
-      supportedOrientations={["portrait", "landscape"]}
-      onRequestClose={() => void laterUpdate()}
-      onDismiss={dismissed}
-    >
+    <CardOver visible={null !== asked} onBack={() => void laterUpdate()}>
       {gated && toStore && undefined !== Gate ? (
         <View style={[styles.gate, { backgroundColor: colors.surface }]}>
           <Gate onPass={accept} />
@@ -81,7 +62,7 @@ export function UpdateCard({ colors, words, fonts = systemFonts, home = false, G
         </View>
       ) : (
         <View style={cardStyles.veil}>
-          <View style={[cardStyles.card, { backgroundColor: colors.surface }]} accessibilityViewIsModal>
+          <View style={[cardStyles.card, { backgroundColor: colors.surface }]}>
             <CardQuestion
               words={said}
               colors={colors}
@@ -92,7 +73,7 @@ export function UpdateCard({ colors, words, fonts = systemFonts, home = false, G
           </View>
         </View>
       )}
-    </Modal>
+    </CardOver>
   );
 }
 

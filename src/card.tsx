@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, type TextStyle } from "react-native";
+import type { ReactNode } from "react";
+import { Modal, Platform, Pressable, StyleSheet, Text, type TextStyle, View } from "react-native";
 
 // The colours of a card: its ground and the words on it, its button and the words on it
 export type CardColors = { surface: string; text: string; main: string; onMain: string };
@@ -22,6 +23,23 @@ export const cardStyles = StyleSheet.create({
   buttonText: { fontSize: 17, textAlign: "center" },
   dim: { opacity: 0.5 },
 });
+
+// What lays a card over the app: drawn in the app on an iPhone or iPad, where a window opened while iOS asks something of its own gets no touch, the app behind being hidden from VoiceOver, and a window on Android, for its back button
+export function CardOver({ visible = true, onBack, children }: { visible?: boolean; onBack: () => void; children: ReactNode }) {
+  if ("ios" === Platform.OS) {
+    return visible ? (
+      <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
+        {children}
+      </View>
+    ) : null;
+  }
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onBack}>
+      {children}
+    </Modal>
+  );
+}
 
 // The question of a card, its button dimmed while busy
 export function CardQuestion({

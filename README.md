@@ -64,7 +64,7 @@ Then follow the full [installation](#installation) section below.
 | --- | --- | --- |
 | `@c975l/app-core/app-update` | Looks for a newer version in the stores, or downloaded in the background | `expo-in-app-updates`, `expo-updates`, `@react-native-async-storage/async-storage` |
 | `@c975l/app-core/update-card` | The card offering that version, over any screen | those of `app-update` |
-| `@c975l/app-core/card` | The look and the question of a card shown over the app | none |
+| `@c975l/app-core/card` | The look, the question and the layer of a card shown over the app | none |
 | `@c975l/app-core/session` | The account connected, and the calls to the site made as it | `expo-secure-store` |
 | `@c975l/app-core/account` | Connecting, disconnecting and deleting that account | those of `session`, `expo-crypto`, `expo-linking`, `expo-web-browser` |
 | `@c975l/app-core/sign-in` | The ways in the site offers, inside the app | those of `account`, `react-native-passkeys`, `@react-native-async-storage/async-storage` |
@@ -96,7 +96,7 @@ The native modules are optional peer dependencies: install those of the modules 
 
 ## Update card
 
-Place it once, in the root layout. It looks for a version by itself and stays hidden until there is one.
+Place it once, in the root layout, after the screens: on an iPhone or iPad it is drawn there, over what comes before it. It looks for a version by itself and stays hidden until there is one.
 
 ```tsx
 import { UpdateCard } from "@c975l/app-core/update-card";
@@ -150,7 +150,7 @@ import { SignInForm } from "@c975l/app-core/sign-in-form";
 - `childWords` (`ChildWords`) offers a child to sign in with a pseudo where the site has children's profiles; leave it out on a screen for adults
 - `Door` replaces the button of each side, receiving `DoorProps`; `fonts` works as in the update card
 
-Place the card following a sign-in once, in the root layout:
+Place the card following a sign-in once, in the root layout, after the screens: on an iPhone or iPad it is drawn there, over what comes before it.
 
 ```tsx
 import { WelcomeCard } from "@c975l/app-core/welcome-card";

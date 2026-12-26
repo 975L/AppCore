@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
-import { type CardColors, type CardFonts, CardQuestion, cardStyles, systemFonts } from "./card.tsx";
+import { type CardColors, type CardFonts, CardOver, CardQuestion, cardStyles, systemFonts } from "./card.tsx";
 import type { SignInOf } from "./sign-in.ts";
 
 // Its words, in the language of the app
@@ -50,9 +50,9 @@ export function WelcomeCard({ signIn, colors, words, fonts = systemFonts }: Prop
   const textStyle = [cardStyles.text, fonts.text, { color: colors.text }];
 
   return (
-    <Modal transparent animationType="fade" supportedOrientations={["portrait", "landscape"]} onRequestClose={back}>
+    <CardOver onBack={back}>
       <View style={cardStyles.veil}>
-        <View style={[cardStyles.card, { backgroundColor: colors.surface }]} accessibilityViewIsModal>
+        <View style={[cardStyles.card, { backgroundColor: colors.surface }]}>
           {null !== notice && <Text style={textStyle}>{notice}</Text>}
           {asking && <CardQuestion words={words} colors={colors} fonts={fonts} onYes={() => void add(grant)} busy={busy} />}
           {null !== result && <Text style={textStyle}>{result}</Text>}
@@ -61,6 +61,6 @@ export function WelcomeCard({ signIn, colors, words, fonts = systemFonts }: Prop
           </Pressable>
         </View>
       </View>
-    </Modal>
+    </CardOver>
   );
 }

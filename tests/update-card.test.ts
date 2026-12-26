@@ -23,7 +23,14 @@ async function open(Gate?: Gate, home?: boolean): Promise<ReactTestInstance> {
   return (await render(createElement(UpdateCard, { colors, words, Gate, home }))).root;
 }
 
+// Android's window
 const modal = (root: ReactTestInstance) => root.find((node) => "Modal" === (node.type as unknown));
+
+// Whether the card is on screen: drawn in the app on an iPhone, in a window on Android
+const isShown = (root: ReactTestInstance) =>
+  "ios" === Platform.OS
+    ? 0 < root.findAll((node) => "View" === (node.type as unknown) && true === node.props.accessibilityViewIsModal).length
+    : modal(root).props.visible;
 const press = (root: ReactTestInstance, name: string) => during(() => button(root, name).props.onPress());
 
 beforeEach(() => {
@@ -35,39 +42,41 @@ beforeEach(() => {
 });
 
 test("stays hidden with nothing to offer", async () => {
-  assert.equal(modal(await open()).props.visible, false);
+  assert.equal(isShown(await open()), false);
 });
 
-// The App Store's sheet opened under the card would leave with it
-test("opens the App Store once the card is gone", async () => {
+// No window is left for the App Store's sheet to leave with
+test("opens the App Store as soon as the card is accepted", async () => {
   play.found = { updateAvailable: true, storeVersion: "2.0.0" };
   const root = await open();
-  assert.equal(modal(root).props.visible, true);
+  assert.equal(isShown(root), true);
+  assert.equal(root.findAll((node) => "Modal" === (node.type as unknown)).length, 0);
   assert.deepEqual(texts(root), ["store title", "store text", "Yes", "Later"]);
 
   await press(root, "Yes");
-  assert.equal(modal(root).props.visible, false);
-  assert.equal(play.started.length, 0);
-
-  await during(() => modal(root).props.onDismiss());
-  assert.equal(play.started.length, 1);
-
-  await during(() => modal(root).props.onDismiss());
+  assert.equal(isShown(root), false);
   assert.equal(play.started.length, 1);
 });
 
-test("puts the version off, by its button or the back gesture", async () => {
-  for (const later of ["button", "back"]) {
-    stored.clear();
-    play.found = { updateAvailable: true, storeVersion: "2.0.0" };
-    const root = await open();
-    await ("button" === later ? press(root, "Later") : during(() => modal(root).props.onRequestClose()));
-    await during(() => modal(root).props.onDismiss());
+test("puts the version off", async () => {
+  play.found = { updateAvailable: true, storeVersion: "2.0.0" };
+  const root = await open();
+  await press(root, "Later");
 
-    assert.equal(modal(root).props.visible, false);
-    assert.equal(stored.get("update-later"), "2.0.0");
-    assert.equal(play.started.length, 0);
-  }
+  assert.equal(isShown(root), false);
+  assert.equal(stored.get("update-later"), "2.0.0");
+  assert.equal(play.started.length, 0);
+});
+
+test("puts the restart off by the back button of Android", async () => {
+  Platform.OS = "android";
+  latestContext.isUpdatePending = true;
+  const root = await open(undefined, true);
+  assert.equal(isShown(root), true);
+
+  await during(() => modal(root).props.onRequestClose());
+  assert.equal(isShown(root), false);
+  assert.equal(updates.reloads, 0);
 });
 
 // Its words are kept while it fades out
@@ -76,11 +85,11 @@ test("restarts at once on what was downloaded", async () => {
   latestContext.isUpdatePending = true;
   const root = await open();
   await during(() => appStateListeners.forEach((listener) => listener("active")));
-  assert.equal(modal(root).props.visible, true);
+  assert.equal(isShown(root), true);
 
   await press(root, "Yes");
   assert.equal(updates.reloads, 1);
-  assert.equal(modal(root).props.visible, false);
+  assert.equal(isShown(root), false);
   assert.deepEqual(texts(root), ["restart title", "restart text", "Yes", "Later"]);
 });
 
@@ -92,11 +101,10 @@ test("puts the gate before the App Store alone", async () => {
   play.found = { updateAvailable: true, storeVersion: "2.0.0" };
   const store = await open(Gate);
   await press(store, "Yes");
-  assert.equal(modal(store).props.visible, true);
+  assert.equal(isShown(store), true);
   assert.equal(gates(store).length, 1);
 
   await during(() => gates(store)[0].props.onPass());
-  await during(() => modal(store).props.onDismiss());
   assert.equal(play.started.length, 1);
 
   play.reset();
@@ -111,22 +119,20 @@ test("puts the gate before the App Store alone", async () => {
 // On the home, nobody has to leave the app and come back to see it
 test("asks for the restart by itself on the home", async () => {
   latestContext.isUpdatePending = true;
-  assert.equal(modal(await open()).props.visible, false);
+  assert.equal(isShown(await open()), false);
 
   const root = await open(undefined, true);
-  assert.equal(modal(root).props.visible, true);
+  assert.equal(isShown(root), true);
   assert.equal(texts(root)[0], "restart title");
 });
 
-// A download over while the store's card fades out never turns the store accepted into a restart
+// A download over right after the store was accepted never turns it into a restart
 test("opens the App Store accepted even when a restart comes meanwhile", async () => {
   play.found = { updateAvailable: true, storeVersion: "2.0.0" };
   const root = await open(undefined, true);
   await press(root, "Yes");
   await during(() => downloaded());
   assert.equal(texts(root)[0], "restart title");
-
-  await during(() => modal(root).props.onDismiss());
   assert.equal(play.started.length, 1);
   assert.equal(updates.reloads, 0);
 });
@@ -138,9 +144,9 @@ test("asks for the restart once the home is shown", async () => {
   const shown = await render(card(true));
   await during(() => shown.update(card(false)));
   await during(() => downloaded());
-  assert.equal(modal(shown.root).props.visible, false);
+  assert.equal(isShown(shown.root), false);
 
   await during(() => shown.update(card(true)));
-  assert.equal(modal(shown.root).props.visible, true);
+  assert.equal(isShown(shown.root), true);
   await during(() => shown.unmount());
 });

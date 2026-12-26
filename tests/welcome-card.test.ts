@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { afterEach, test } from "node:test";
+import { Platform } from "react-native";
 
 import type { Outcome, Welcome } from "../src/sign-in.ts";
 import { button, createElement, during, render, texts } from "./render.ts";
@@ -25,6 +26,10 @@ async function open(welcome: Welcome | null, answer: () => Promise<Outcome> = as
 
   return { root, calls, press: (name: string) => during(() => void button(root, name).props.onPress()) };
 }
+
+afterEach(() => {
+  Platform.OS = "android";
+});
 
 test("shows nothing without a welcome", async () => {
   assert.deepEqual(texts((await open(null)).root), []);
@@ -68,4 +73,16 @@ test("stays while the phone is being added", async () => {
   await during(() => answer({ status: "connected" }));
   await back();
   assert.deepEqual(calls, ["grant-1", "closed"]);
+});
+
+// A window opened while iOS asks something of its own gets no touch
+test("is drawn in the app on an iPhone, its buttons working", async () => {
+  Platform.OS = "ios";
+  const { root, calls, press } = await open({ notice: null, grant: "grant-1" });
+  assert.equal(root.findAll((node) => "Modal" === (node.type as unknown)).length, 0);
+  const [over] = root.findAll((node) => "View" === (node.type as unknown));
+  assert.equal(over?.props.accessibilityViewIsModal, true);
+  assert.deepEqual(texts(root), ["Title", "Text", "Yes", "Later"]);
+  await press("Later");
+  assert.deepEqual(calls, ["closed"]);
 });

@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.5.1
+
+Cards answering their buttons on an iPad
+
+- `welcome-card` and `update-card`: drawn in the app on iOS instead of a native window, which got no touch when opened with a question of iOS (26/12/2026)
+- `update-card`: the App Store opened as soon as the card is accepted (26/12/2026)
+- `card`: `CardOver`, the layer shared by both cards (26/12/2026)
+
 ## v1.5.0
 
 Restart of an update offered on the home of the app
