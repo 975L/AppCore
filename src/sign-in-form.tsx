@@ -1,8 +1,9 @@
 import { type ComponentType, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
 import { type CardFonts, systemFonts } from "./card.tsx";
+import { openPage } from "./page.ts";
 import type { Offer, Outcome, SignInOf } from "./sign-in.ts";
 
 // Its colours: its buttons and the words on them, its words on the ground it stands on, the fields and what is typed in them, a refusal
@@ -258,7 +259,7 @@ function Credentials({ label, email = false, enter, links, ...shared }: Credenti
       />
       <Action {...shared} label={words.submit} onPress={submit} off={empty} />
       {links.map(([text, url]) => (
-        <Pressable key={text} style={styles.link} onPress={() => void Linking.openURL(url).catch(() => {})} accessibilityRole="link">
+        <Pressable key={text} style={styles.link} onPress={() => void openPage(url)} accessibilityRole="link">
           <Text style={[styles.linkText, fonts.text, { color: colors.ink }]}>{text}</Text>
         </Pressable>
       ))}

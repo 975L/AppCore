@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.6.0
+
+Pages of the site opened over the app, no longer outside it
+
+- `page`: `openPage()`, a web page opened in the browser built in the system, any other address left to the phone (26/12/2026)
+- `sign-in-form`: account creation and forgotten password opened over the app (26/12/2026)
+
 ## v1.5.1
 
 Cards answering their buttons on an iPad

@@ -1,6 +1,6 @@
 ---
 name: c975l-app-core
-description: "Use this skill when working in an Expo / React Native app that installs @c975l/app-core. Covers its modules imported by path: the update card, the session and the calls to the site, the account and the sign-in with their form and welcome card, the parental gate, the opening placard, the language, the confetti, the bottom space, the orientation, the age range, the shared store, and the stubs running the app's tests with Node alone. Trigger on any import of @c975l/app-core, or before writing one of these in the app."
+description: "Use this skill when working in an Expo / React Native app that installs @c975l/app-core. Covers its modules imported by path: the update card, the session and the calls to the site, the account and the sign-in with their form and welcome card, the web pages opened over the app, the parental gate, the opening placard, the language, the confetti, the bottom space, the orientation, the age range, the shared store, and the stubs running the app's tests with Node alone. Trigger on any import of @c975l/app-core, or before writing one of these in the app."
 ---
 
 # c975L AppCore
@@ -10,7 +10,7 @@ description: "Use this skill when working in an Expo / React Native app that ins
 **Package:** `@c975l/app-core` · **Site side:** the app routes of [ConfigBundle](https://github.com/975L/ConfigBundle), under `/app/api`
 
 **Key source paths** (relative to the root of the repository; the package ships them compiled, in `dist/`, with their types):
-`src/account.ts`, `src/session.ts`, `src/sign-in.ts`, `src/sign-in-form.tsx`, `src/update-card.tsx`, `src/language.ts`, `testing/index.ts`, `testing/site.ts`, `testing/stubs/`
+`src/account.ts`, `src/session.ts`, `src/sign-in.ts`, `src/sign-in-form.tsx`, `src/page.ts`, `src/update-card.tsx`, `src/language.ts`, `testing/index.ts`, `testing/site.ts`, `testing/stubs/`
 
 **Related documentation:** this package's `README.md` is the reference, with the table of the modules and the native module each one needs.
 
@@ -42,6 +42,7 @@ export const signIn = createSignIn(account);
 - Never copy the token into AsyncStorage, a log or a URL: `openSession()` keeps it in the phone's keystore.
 - Never load `@c975l/app-core/google-window` in an app made for children: Google Play forbids it. Without a window, `signInWith()` goes through the site's page in the browser.
 - Show only the ways in that `fetchOffer()` gives; `null` leaves the browser alone.
+- Open a web page with `openPage()` of `@c975l/app-core/page`, never `Linking.openURL()`, which leaves the app; keep `Linking` for a store, the maps or the settings. Close a `Modal` after it, never before.
 - Every sign-in ends with an outcome and never throws: read its `status`, and show `message` when it is `refused`.
 - Apple refuses an app offering a purchase or the App Store to children without a gate: give the parental gate as the `Gate` of the update card.
 - `Placard` is shown and taken away by the app: hold that in the state of the root layout, above any component given a `key` that changes, or it would open again.

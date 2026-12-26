@@ -17,6 +17,7 @@
 - A new version offered inside the app, from the stores or over the air
 - An account of the site connected, disconnected and deleted from the app
 - Sign-in by password, fingerprint, Apple or Google, with its form ready to dress
+- The pages of the site opened over the app, closed to come back to it
 - A parental gate for the apps made for children
 - The phone's language, or the one the user chose
 - Screens upright on a phone, free on a tablet
@@ -45,7 +46,7 @@ Then follow the full [installation](#installation) section below.
 ### Contents
 
 - **Setup** — [modules](#modules) · [installation](#installation)
-- **Using it** — [update card](#update-card) · [account and sign-in](#account-and-sign-in) · [parental gate](#parental-gate) · [opening placard](#opening-placard) · [language](#language) · [bottom space and confetti](#bottom-space-and-confetti) · [orientation](#orientation) · [shared state](#shared-state)
+- **Using it** — [update card](#update-card) · [account and sign-in](#account-and-sign-in) · [web pages](#web-pages) · [parental gate](#parental-gate) · [opening placard](#opening-placard) · [language](#language) · [bottom space and confetti](#bottom-space-and-confetti) · [orientation](#orientation) · [shared state](#shared-state)
 - **Quality** — [tests](#tests) · [AI agent skills](#ai-agent-skills) · [development](#development) · [license](#license)
 
 > [!TIP]
@@ -69,6 +70,7 @@ Then follow the full [installation](#installation) section below.
 | `@c975l/app-core/account` | Connecting, disconnecting and deleting that account | those of `session`, `expo-crypto`, `expo-linking`, `expo-web-browser` |
 | `@c975l/app-core/sign-in` | The ways in the site offers, inside the app | those of `account`, `react-native-passkeys`, `@react-native-async-storage/async-storage` |
 | `@c975l/app-core/sign-in-form` | The form showing those ways in | those of `sign-in`, `react-native-svg` |
+| `@c975l/app-core/page` | A web page opened over the app | `expo-web-browser` |
 | `@c975l/app-core/apple-window` | Apple's own window, on an iPhone | `expo-apple-authentication` |
 | `@c975l/app-core/google-window` | Google's own window, never in an app made for children | `react-native-nitro-google-signin` |
 | `@c975l/app-core/welcome-card` | The card shown after a sign-in, offering the fingerprint once | those of `sign-in` |
@@ -157,6 +159,20 @@ import { WelcomeCard } from "@c975l/app-core/welcome-card";
 
 <WelcomeCard signIn={signIn} colors={colors} words={welcomeWords} />;
 ```
+
+## Web pages
+
+A page of the site is read over the app, in the browser built in the phone's system, and closed to come back where one was. The form opens its own links that way.
+
+```tsx
+import { openPage } from "@c975l/app-core/page";
+
+<Button label={t("terms")} onPress={() => void openPage("https://example.com/terms")} />;
+```
+
+- An address that is no web page (`mailto:`, `tel:`), or a phone without that browser, goes to the app the phone has for it
+- It never throws. On iOS it settles once the page is closed, on Android as soon as it is opened
+- On iOS, a `Modal` closed at the same moment takes the page away with it: close it after `openPage()`
 
 ## Parental gate
 

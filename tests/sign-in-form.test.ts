@@ -3,7 +3,7 @@ import { beforeEach, test } from "node:test";
 import type { ReactTestInstance } from "react-test-renderer";
 
 import type { Offer, Outcome, Provider } from "../src/sign-in.ts";
-import { openedUrls } from "../testing/stubs/react-native.ts";
+import { opened } from "../testing/stubs/expo-web-browser.ts";
 import { button, createElement, during, render, texts } from "./render.ts";
 
 const { SignInForm } = await import("../src/sign-in-form.tsx");
@@ -77,7 +77,7 @@ beforeEach(() => {
   tried = [];
   outcome = { status: "connected" };
   connected = null;
-  openedUrls.length = 0;
+  opened.length = 0;
 });
 
 test("waits for the site, and drops an answer arriving after it left", async () => {
@@ -116,7 +116,7 @@ test("signs a member in with an address and a password, by the button or the key
 
   await press(root, "Password forgotten");
   await press(root, "Create an account");
-  assert.deepEqual(openedUrls, ["https://site.test/forgotten", "https://site.test/register"]);
+  assert.deepEqual(opened, ["https://site.test/forgotten", "https://site.test/register"]);
 });
 
 test("offers the phone's key and every provider the site has", async () => {
@@ -165,7 +165,7 @@ test("puts a child and a member each behind their own button", async () => {
   await press(root, "Sign in");
   assert.deepEqual(tried, ["child item-1 secret"]);
   await press(root, "Pseudo forgotten");
-  assert.deepEqual(openedUrls, [children.forgotten]);
+  assert.deepEqual(opened, [children.forgotten]);
 
   // What a child typed does not follow to the member's side
   await press(root, "15 or over");
