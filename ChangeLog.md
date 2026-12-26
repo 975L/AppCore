@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.6.1
+
+CI no longer failing on an outage of Codacy
+
+- CI: upload of the coverage to Codacy no longer blocking (26/12/2026)
+
 ## v1.6.0
 
 Pages of the site opened over the app, no longer outside it
