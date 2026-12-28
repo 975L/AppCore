@@ -12,6 +12,7 @@ const names = [
   "expo-screen-orientation",
   "expo-secure-store",
   "expo-updates",
+  "expo-video",
   "expo-web-browser",
   "react",
   "react-native",

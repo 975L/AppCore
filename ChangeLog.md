@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.7.0
+
+Videos of a site played in the app, in landscape in full screen
+
+- `video`: `Video`, a file played with the phone's own controls, in landscape in full screen even on a phone kept upright (28/12/2026)
+- `video`: `VideoCard`, a poster under a play mark, giving way to its video once touched (28/12/2026)
+- `video`: `paused` prop, a video paused once its screen is covered by another one (28/12/2026)
+- `orientation`: `holdTurning()`, the orientation freed until the last one holding it lets go (28/12/2026)
+- `testing`: stub of `expo-video`, its players read by the tests (28/12/2026)
+
 ## v1.6.1
 
 CI no longer failing on an outage of Codacy

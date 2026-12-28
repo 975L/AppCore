@@ -22,6 +22,7 @@
 - The phone's language, or the one the user chose
 - Screens upright on a phone, free on a tablet
 - An opening placard telling what the app is
+- The videos of the site played in the app, in landscape in full screen
 - The small things every app draws: confetti, cards, room under the bar
 - An app's logic tested with Node alone, the site and the phone played by the test
 - Only the native modules of what you import
@@ -46,7 +47,7 @@ Then follow the full [installation](#installation) section below.
 ### Contents
 
 - **Setup** — [modules](#modules) · [installation](#installation)
-- **Using it** — [update card](#update-card) · [account and sign-in](#account-and-sign-in) · [web pages](#web-pages) · [parental gate](#parental-gate) · [opening placard](#opening-placard) · [language](#language) · [bottom space and confetti](#bottom-space-and-confetti) · [orientation](#orientation) · [shared state](#shared-state)
+- **Using it** — [update card](#update-card) · [account and sign-in](#account-and-sign-in) · [web pages](#web-pages) · [parental gate](#parental-gate) · [opening placard](#opening-placard) · [language](#language) · [bottom space and confetti](#bottom-space-and-confetti) · [videos](#videos) · [orientation](#orientation) · [shared state](#shared-state)
 - **Quality** — [tests](#tests) · [AI agent skills](#ai-agent-skills) · [development](#development) · [license](#license)
 
 > [!TIP]
@@ -80,6 +81,7 @@ Then follow the full [installation](#installation) section below.
 | `@c975l/app-core/placard` | The logo and the words shown when the app opens | `react-native-reanimated` |
 | `@c975l/app-core/confetti` | A burst of confetti, for a success | none |
 | `@c975l/app-core/bottom-space` | The room left under a scrolling screen | `react-native-safe-area-context` |
+| `@c975l/app-core/video` | A video of the site, behind its poster or on its own, in landscape in full screen | those of `orientation`, `expo-video`, `react-native-svg` |
 | `@c975l/app-core/orientation` | Upright on a phone, free on a large screen or while a screen asks to turn | `expo-screen-orientation` |
 | `@c975l/app-core/age` | The age range Google Play shares, kept in memory only | `expo-age-range` |
 | `@c975l/app-core/store` | A value held outside the screens, which they all follow | none |
@@ -237,6 +239,22 @@ const bottom = useBottomSpace(24); // { paddingBottom }, for contentContainerSty
 - An app with a bottom bar of its own wraps its screens in `<BarShown.Provider value>`, the bar then covering the phone's
 - `<Confetti colors={[...]} />` plays once when it shows, over its parent; its colours are optional, and a phone asked for less motion shows none
 
+## Videos
+
+```tsx
+import { Video, VideoCard } from "@c975l/app-core/video";
+
+<VideoCard source="https://example.com/item-1.mp4" poster={<Image source={poster} style={StyleSheet.absoluteFill} contentFit="cover" />} label="Watch item-1" style={{ borderRadius: 16 }} />
+
+<Video source="https://example.com/item-1.mp4" />
+```
+
+- `VideoCard` shows the app's `poster` under a play mark, or that mark on black without one; touched, it gives way to the video, which starts. Nothing is loaded from the site before
+- `Video` shows the player at once and waits, unless given `autoPlay`
+- `paused` pauses either of them: give it `!useIsFocused()`, or a video goes on being heard under a screen opened over its own. It stays paused on the way back, for the reader to start it again
+- Both are 16:9 on black, `style` added to their frame, with the phone's own controls. The full screen is in landscape, on a phone the app keeps upright too
+- Give them a file, never a YouTube page. An MP4 in H.264 and AAC, its index ahead of its pictures (`-movflags +faststart`), starts at once on every phone
+
 ## Orientation
 
 ```ts
@@ -246,7 +264,9 @@ import { followScreen, useTurningScreen } from "@c975l/app-core/orientation";
 followScreen();
 ```
 
-Call `useTurningScreen()` in a screen that turns with the phone while it is shown.
+In `app.json`, `orientation` stays at `default`: at `portrait`, an iPhone would refuse to turn, a video in full screen included.
+
+Call `useTurningScreen()` in a screen that turns with the phone while it is shown. Outside a screen, `holdTurning()` frees the orientation and returns the function giving it back; the app is upright again once nothing holds it.
 
 ## Shared state
 

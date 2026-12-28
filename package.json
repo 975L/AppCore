@@ -1,7 +1,7 @@
 {
   "name": "@c975l/app-core",
-  "version": "1.6.1",
-  "description": "The base of the c975L mobile apps (Expo / React Native): updates, account and sign-in, language, age range, orientation, shared state, cards, parental gate and test tools.",
+  "version": "1.7.0",
+  "description": "The base of the c975L mobile apps (Expo / React Native): updates, account and sign-in, language, age range, orientation, shared state, cards, videos, parental gate and test tools.",
   "keywords": [
     "expo",
     "react-native",
@@ -70,6 +70,7 @@
     "expo-screen-orientation": ">=58.0.0",
     "expo-secure-store": ">=58.0.0",
     "expo-updates": ">=58.0.0",
+    "expo-video": ">=58.0.0",
     "expo-web-browser": ">=58.0.0",
     "react": ">=19.3.0",
     "react-native": ">=0.88.0",
@@ -110,6 +111,9 @@
     "expo-updates": {
       "optional": true
     },
+    "expo-video": {
+      "optional": true
+    },
     "expo-web-browser": {
       "optional": true
     },
@@ -147,6 +151,7 @@
     "expo-screen-orientation": "~58.0.4",
     "expo-secure-store": "~58.0.4",
     "expo-updates": "~58.0.25",
+    "expo-video": "~58.0.14",
     "expo-web-browser": "~58.1.0",
     "prettier": "^3.10.3",
     "publint": "^0.3.25",

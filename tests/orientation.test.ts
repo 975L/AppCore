@@ -4,7 +4,7 @@ import { beforeEach, test } from "node:test";
 import { asked } from "../testing/stubs/expo-screen-orientation.ts";
 import { effects } from "../testing/stubs/react.ts";
 import { dimensionsListeners, screen } from "../testing/stubs/react-native.ts";
-import { applyOrientation, followScreen, isLargeScreen, useTurningScreen } from "../src/orientation.ts";
+import { applyOrientation, followScreen, holdTurning, isLargeScreen, useTurningScreen } from "../src/orientation.ts";
 
 beforeEach(() => {
   asked.last = null;
@@ -80,4 +80,16 @@ test("keeps a large screen free once a turning screen is left", () => {
   leave();
 
   assert.equal(asked.last, "free");
+});
+
+// A video in full screen inside a turning screen leaves that screen free once closed, and gives its hold back once only
+test("stays free until the last one holding it lets go", () => {
+  const leave = useShownTurningScreen();
+  const release = holdTurning();
+  release();
+  release();
+  assert.equal(asked.last, "free");
+
+  leave();
+  assert.equal(asked.last, "portrait");
 });
