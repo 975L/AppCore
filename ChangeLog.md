@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.7.2
+
+Norwegian phones given the app's Norwegian
+
+- `language`: a phone in Bokmål (`nb`) or Nynorsk (`nn`) given the app's `no` (31/12/2026)
+
 ## v1.7.1
 
 Parental gate before the site's pages on the children's sign-in

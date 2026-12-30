@@ -31,6 +31,12 @@ test("picks the first of the phone's languages the app speaks, its own first one
   // Filipino is not Finnish
   assert.equal(pickLanguage(["en", "fi"], ["fil-PH"]), "en");
 
+  // A Norwegian phone says which of the two written forms it reads, never "no" alone
+  assert.equal(pickLanguage(["fr", "no"], ["nb-NO", "fr"]), "no");
+  assert.equal(pickLanguage(["fr", "no"], ["nn"]), "no");
+  assert.equal(pickLanguage(["no", "nb"], ["nb"]), "nb");
+  assert.equal(pickLanguage(["fr", "en"], ["nb", "en"]), "en");
+
   phone.languages = ["de", "en"];
   assert.equal(phoneLanguage(languages), "en");
 });

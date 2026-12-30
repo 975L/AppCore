@@ -225,6 +225,7 @@ t("greeting", { name: "Ada" }); // "Hello {name}" gives "Hello Ada"
 ```
 
 - `createLanguageChoice(languages, storageKey)` starts in the phone's language, the first of the list when the app does not speak it, then keeps the one chosen: `get()`, `use()` in a component, `choose(language)`, and `loaded`, settled once the earlier choice was read
+- A Norwegian phone answers `nb` or `nn`: both are given an app's `no`
 - An app without a choice of its own takes `phoneLanguage(languages)` alone
 - `createTranslator(words, fallback, language)` gives the fallback's word for a missing one; a third argument of `t` says a word in another language
 

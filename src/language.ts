@@ -11,11 +11,14 @@ import { getLocales } from "expo-localization";
 
 import { createStore } from "./store.ts";
 
+// Norwegian phones answer Bokmål or Nynorsk, where the words of an app and the catalogues of its site are named "no"
+const written: Readonly<Record<string, string>> = { nb: "no", nn: "no" };
+
 // The first of the phone's languages the app speaks, the app's first one otherwise
 export function pickLanguage<L extends string>(languages: readonly L[], codes: readonly (string | null | undefined)[]): L {
   for (const code of codes) {
     const base = (code ?? "").split(/[-_]/)[0]?.toLowerCase();
-    const spoken = languages.find((language) => base === language);
+    const spoken = languages.find((language) => base === language) ?? languages.find((language) => written[base ?? ""] === language);
     if (undefined !== spoken) {
       return spoken;
     }
