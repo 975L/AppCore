@@ -1,3 +1,11 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 import { registerHooks } from "node:module";
 
 // The native modules AppCore's own code imports, each replaced by a stub of this package
@@ -29,7 +37,7 @@ const extension = import.meta.url.endsWith(".ts") ? "ts" : "js";
 // A stub's file carries the name of its module, without its scope
 const ownStub = (name: string) => new URL(`./stubs/${name.split("/").pop()}.${extension}`, import.meta.url).href;
 
-// Makes Node run an app's logic: its native modules replaced by stubs, AppCore's and those the app adds or puts in their place (module name => file URL). A relative import needs no extension, as Metro allows, and a query string on a module reaches every module it imports, so each test gets a fresh state while the stubs stay shared
+// Makes Node run app logic with native modules stubbed, extensionless imports and a query string giving each test fresh state
 export function installStubs(extra: Record<string, string> = {}): void {
   const stubs = new Map([...names.map((name) => [name, ownStub(name)] as const), ...Object.entries(extra)]);
   registerHooks({

@@ -1,3 +1,11 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 import * as Crypto from "expo-crypto";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
@@ -74,7 +82,7 @@ export function createAccount<S extends Account = Account>(options: AccountOptio
     }
   }
 
-  // Connects the phone through the site's page, in the browser, a provider being named to go straight to it. The site hands back a one-time code, traded for the app's token with a secret only this app holds (PKCE, see ConfigBundle's AppTokenManager), so a code read on its way is of no use to anyone else
+  // Connects the phone through the site's page in the browser, trading a one-time code for the token with a secret only this app holds (PKCE)
   async function connect(provider?: string): Promise<Connection> {
     const verifier = random(32);
     const state = random(16);
@@ -115,7 +123,7 @@ export function createAccount<S extends Account = Account>(options: AccountOptio
     await options.afterDisconnect?.();
   }
 
-  // Disconnects the phone: the site forgets its token, the phone forgets the account. Neither the app's own step failing nor a site that cannot be reached changes anything to that, the token then being of no use to this phone any more
+  // Disconnects the phone, forgetting token and account even when the app's own step fails or the site cannot be reached
   async function disconnect(): Promise<void> {
     if (null !== (await currentSession())) {
       await options.beforeDisconnect?.().catch(() => {});
@@ -136,7 +144,7 @@ export function createAccount<S extends Account = Account>(options: AccountOptio
     }
   }
 
-  // Opens the account's deletion on the site, in the browser, as Apple and Google want it reachable from the app, then asks whether the account still exists: on Android, whose browser hands back as soon as it opens, once the app comes back to the front
+  // Opens the site's account deletion in the browser, as Apple and Google require, then checks whether the account still exists
   async function deleteAccount(): Promise<void> {
     const page = await WebBrowser.openBrowserAsync(`${siteUrl}/account/delete`).catch(() => null);
     if (null !== page && "android" === Platform.OS) {

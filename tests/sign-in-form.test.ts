@@ -1,3 +1,11 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import type { ReactTestInstance } from "react-test-renderer";
@@ -171,6 +179,24 @@ test("puts a child and a member each behind their own button", async () => {
   await press(root, "15 or over");
   assert.equal(field(root, "E-mail").props.value, "");
   assert.equal(field(root, "Password").props.value, "");
+});
+
+test("puts the app's gate before the pages linked on the children's side", async () => {
+  const Gate = ({ onPass }: { onPass: () => void }) =>
+    createElement("Pressable", { onPress: onPass } as object, createElement("Text", {}, "Gate"));
+  const root = await show({ ...plain, children }, { childWords, Gate });
+  await press(root, "Under 15");
+  await press(root, "Create a child's account");
+  assert.deepEqual(opened, []);
+  assert.deepEqual(texts(root), ["Under 15", "15 or over", "Gate"]);
+
+  // The other side chosen leaves the gate
+  await press(root, "15 or over");
+  await press(root, "Under 15");
+  await press(root, "Pseudo forgotten");
+  await press(root, "Gate");
+  assert.deepEqual(opened, [children.forgotten]);
+  assert.ok(texts(root).includes("Pseudo"));
 });
 
 test("shows no children's side to an app or a site without any", async () => {

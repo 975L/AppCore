@@ -1,3 +1,11 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
@@ -54,6 +62,8 @@ type Props = {
   fonts?: CardFonts;
   // The app's own button for a side, in place of the plain one
   Door?: ComponentType<DoorProps>;
+  // What an app for children puts before the site's pages linked on their side: a parental gate, calling "onPass" once passed
+  Gate?: ComponentType<{ onPass: () => void }>;
 };
 
 // What every part of the form is given
@@ -126,8 +136,8 @@ function useAttempt(session: Session, words: FormWords) {
 const childrenSide = (offer: Offer | null, words?: ChildWords) =>
   offer?.children && undefined !== words ? { ...offer.children, words } : null;
 
-// Signs in without leaving the app: what the site offers and nothing else, a child and a member each behind their own button where children have profiles. The site's page in the browser stands in when the site answers nothing
-export function SignInForm({ signIn, session, colors, words, childWords, fonts = systemFonts, Door = PlainDoor }: Props) {
+// Signs in inside the app with only what the site offers, the site's browser page standing in when the site answers nothing
+export function SignInForm({ signIn, session, colors, words, childWords, fonts = systemFonts, Door = PlainDoor, Gate }: Props) {
   const { offer, passkeys } = useOffer(signIn);
   const { busy, message, run, forget } = useAttempt(session, words);
   const [side, setSide] = useState<Side | null>(null);
@@ -151,18 +161,7 @@ export function SignInForm({ signIn, session, colors, words, childWords, fonts =
           <Door side="member" label={children.words.over15} chosen={side} onPress={() => choose("member")} colors={colors} fonts={fonts} />
         </View>
       )}
-      {null !== children && "child" === side && (
-        <Credentials
-          {...shared}
-          key="child"
-          label={children.words.pseudo}
-          enter={signIn.signInAsChild}
-          links={[
-            [children.words.forgottenPseudo, children.forgotten],
-            [children.words.registerChild, children.register],
-          ]}
-        />
-      )}
+      {null !== children && "child" === side && <ChildWay {...shared} side={children} Gate={Gate} />}
       {null !== offer && (null === children || "member" === side) && <MemberWays {...shared} offer={offer} passkeys={passkeys} />}
       {null !== message && (
         <Text style={[styles.message, fonts.text, { color: colors.error }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
@@ -170,6 +169,34 @@ export function SignInForm({ signIn, session, colors, words, childWords, fonts =
         </Text>
       )}
     </View>
+  );
+}
+
+type ChildWayProps = Shared & Pick<Props, "Gate"> & { side: NonNullable<ReturnType<typeof childrenSide>> };
+
+// A child's pseudo and password, then the site's pages for their parent, the app's gate standing before them where it has one
+function ChildWay({ side, Gate, ...shared }: ChildWayProps) {
+  const [gated, setGated] = useState<string | null>(null);
+  if (undefined !== Gate && null !== gated) {
+    const leave = () => {
+      setGated(null);
+      void openPage(gated);
+    };
+
+    return <Gate onPass={leave} />;
+  }
+
+  return (
+    <Credentials
+      {...shared}
+      label={side.words.pseudo}
+      enter={shared.signIn.signInAsChild}
+      open={undefined === Gate ? undefined : setGated}
+      links={[
+        [side.words.forgottenPseudo, side.forgotten],
+        [side.words.registerChild, side.register],
+      ]}
+    />
   );
 }
 
@@ -216,10 +243,12 @@ type CredentialsProps = Shared & {
   email?: boolean;
   enter: (name: string, password: string) => Promise<Outcome>;
   links: [string, string][];
+  // Opens a page of the site, the gate of the app first where it has one
+  open?: (url: string) => void;
 };
 
 // The two fields and their button, a member's address or a child's pseudo, named for the phone to fill them in with what it holds for the site, then the pages of the site for who has neither
-function Credentials({ label, email = false, enter, links, ...shared }: CredentialsProps) {
+function Credentials({ label, email = false, enter, links, open = (url) => void openPage(url), ...shared }: CredentialsProps) {
   const { colors, words, fonts, run } = shared;
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
@@ -259,7 +288,7 @@ function Credentials({ label, email = false, enter, links, ...shared }: Credenti
       />
       <Action {...shared} label={words.submit} onPress={submit} off={empty} />
       {links.map(([text, url]) => (
-        <Pressable key={text} style={styles.link} onPress={() => void openPage(url)} accessibilityRole="link">
+        <Pressable key={text} style={styles.link} onPress={() => open(url)} accessibilityRole="link">
           <Text style={[styles.linkText, fonts.text, { color: colors.ink }]}>{text}</Text>
         </Pressable>
       ))}

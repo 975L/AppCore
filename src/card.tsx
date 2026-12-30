@@ -1,3 +1,11 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 import type { ReactNode } from "react";
 import { Modal, Platform, Pressable, StyleSheet, Text, type TextStyle, View } from "react-native";
 
@@ -24,7 +32,7 @@ export const cardStyles = StyleSheet.create({
   dim: { opacity: 0.5 },
 });
 
-// What lays a card over the app: drawn in the app on an iPhone or iPad, where a window opened while iOS asks something of its own gets no touch, the app behind being hidden from VoiceOver, and a window on Android, for its back button
+// Lays a card over the app, drawn in-app on iOS where a window opened during a system prompt gets no touch, a window on Android
 export function CardOver({ visible = true, onBack, children }: { visible?: boolean; onBack: () => void; children: ReactNode }) {
   if ("ios" === Platform.OS) {
     return visible ? (

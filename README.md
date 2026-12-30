@@ -146,12 +146,13 @@ The form shows those ways in, and nothing the site does not offer:
 ```tsx
 import { SignInForm } from "@c975l/app-core/sign-in-form";
 
-<SignInForm signIn={signIn} session={session} colors={formColors} words={formWords} childWords={childWords} />;
+<SignInForm signIn={signIn} session={session} colors={formColors} words={formWords} childWords={childWords} Gate={Gate} />;
 ```
 
 - `colors` takes `main` and `onMain` (the buttons), `ink` (the words on the screen), `field` and `fieldInk` (the fields), and `error`
 - `words` takes the types of `FormWords`. Its `onSite` is optional: once given, a provider without a window in the app is left to a link to the site's page, as an app made for children needs
 - `childWords` (`ChildWords`) offers a child to sign in with a pseudo where the site has children's profiles; leave it out on a screen for adults
+- `Gate` takes a component shown before the site's pages linked on the children's side, for an app made for children: it calls its `onPass` prop once the parent has passed. The member's side is not gated
 - `Door` replaces the button of each side, receiving `DoorProps`; `fonts` works as in the update card
 
 Place the card following a sign-in once, in the root layout, after the screens: on an iPhone or iPad it is drawn there, over what comes before it.
@@ -188,7 +189,7 @@ import { GateForm } from "@c975l/app-core/gate-form";
 - `words` takes `title`, `question` (a function receiving the sum, `13 + 9` for instance), `submit` and `wrong`
 - A wrong answer asks another sum, so answers cannot be tried one after the other
 - `fonts` works as in the update card; `touchTarget` is the height of the field and of the button, 52 by default
-- Wrapped in a component of the app giving it its colours and words, it is the `Gate` of the update card
+- Wrapped in a component of the app giving it its colours and words, it is the `Gate` of the update card and of the sign-in form
 
 ## Opening placard
 

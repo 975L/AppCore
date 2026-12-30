@@ -1,14 +1,22 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 import * as SecureStore from "expo-secure-store";
 
 import { createStore } from "./store.ts";
 
-// The account a phone is connected to: the token the site handed the app (ConfigBundle, AppLoginController, or AppConnectController through the browser) and whose account it opens. An app adds its own fields
+// The account a phone is connected to, holding the token the site handed the app, an app adding its own fields
 export type Account = { token: string; identifier: string };
 
-// How a call is made: with a token just traded instead of the kept one, as the account alone, without the scope chosen (a token traded or revoked belongs to the account), for another scope than the one chosen, or given longer than the usual 15 s to answer
+// Call options: a freshly traded token, the account without the chosen scope, another scope, or a timeout above the usual 15 s
 export type CallOptions = { token?: string; asAccount?: boolean; scope?: string; timeout?: number };
 
-// What an account reads on this phone when it holds several, a family or a child for instance: the keystore's key it is kept under, the header naming it to the site, the one a session starts with, and what the app forgets when none is chosen any more
+// What an account reads when the phone holds several, such as keystore key, site header, initial value and what to forget
 export type Scope<S extends Account> = {
   key: string;
   header: string;
@@ -40,7 +48,7 @@ function pack(body?: object | Uint8Array<ArrayBuffer>): { body?: BodyInit; type:
     : { body: JSON.stringify(body), type: { "Content-Type": "application/json" } };
 }
 
-// The session of an app: whose account the phone is connected to, kept in its keystore and never in plain storage, and the calls made to the site in its name. Created once, by the app's own session module
+// The app session, keeping the account token in the keystore only and calling the site in its name, created once by the app
 export function createSession<S extends Account = Account>({ siteUrl, language, scope }: SessionOptions<S>) {
   const session = createStore<S | null>(null);
   const chosen = createStore<string | null>(null);

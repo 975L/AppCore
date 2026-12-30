@@ -44,7 +44,7 @@ export const signIn = createSignIn(account);
 - Show only the ways in that `fetchOffer()` gives; `null` leaves the browser alone.
 - Open a web page with `openPage()` of `@c975l/app-core/page`, never `Linking.openURL()`, which leaves the app; keep `Linking` for a store, the maps or the settings. Close a `Modal` after it, never before.
 - Every sign-in ends with an outcome and never throws: read its `status`, and show `message` when it is `refused`.
-- Apple refuses an app offering a purchase or the App Store to children without a gate: give the parental gate as the `Gate` of the update card.
+- Apple refuses an app offering a purchase or the App Store to children without a gate: give the parental gate as the `Gate` of the update card, and of `SignInForm` where children sign in, before the site's pages linked on their side.
 - `Placard` is shown and taken away by the app: hold that in the state of the root layout, above any component given a `key` that changes, or it would open again.
 - A video file of the site is played by `VideoCard` (poster, then the video once touched) or `Video` (the player at once), never by a `VideoView` of your own: they also free the iPhone for a full screen in landscape. Give them `paused={!useIsFocused()}` in a screen another one can cover. A YouTube address is not a file.
 - Freeing the orientation outside `useTurningScreen()` goes through `holdTurning()`, whose returned function must be called: never `expo-screen-orientation` directly, which would undo what another screen asked for.

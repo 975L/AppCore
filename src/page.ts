@@ -1,7 +1,15 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 import * as WebBrowser from "expo-web-browser";
 import { Linking } from "react-native";
 
-// Opens a page over the app, in the browser built in the phone's system, closed to come back where one was. Another kind of address (mail, phone), or a phone without that browser, goes to the app the phone has for it. Never throws; settles once the page is closed on iOS, as soon as it is opened on Android
+// Opens a page in the phone's built-in browser, other addresses going to their app, never throws and settles on close on iOS only
 export async function openPage(url: string): Promise<void> {
   try {
     if (/^https?:\/\//i.test(url)) {

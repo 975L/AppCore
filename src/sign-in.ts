@@ -1,3 +1,11 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 
@@ -23,7 +31,7 @@ export type Outcome = { status: "connected" | "cancelled" | "failed" | "unknown"
 // What is said over the app once signed in: a password the site replaced on the way, and the right to add this phone's fingerprint
 export type Welcome = { notice: string | null; grant: string | null };
 
-// A provider's own window: whether it opens on this phone, and what it hands the site to check, null when closed. Each is a module of its own (apple-window, google-window), so an app only builds in those it imports
+// A provider's own window and what it returns for the site to check, null when closed, imported only by apps that build it in
 export type ProviderWindow = {
   opens: (provider: Provider) => boolean;
   ask: (provider: Provider, nonce: string) => Promise<string | null>;
@@ -179,7 +187,7 @@ const createPasskeys = ({ attempt, call, enter }: Entry) => ({
   },
 });
 
-// The ways into an account from the app's own screens, the browser standing in for what they cannot do. Created once, by the app's own sign-in module, with the windows of the providers it builds in, by their key
+// Ways into an account from the app's screens, the browser covering what they cannot, created once with the built-in providers
 export function createSignIn<S extends Account = Account>(account: AccountOf<S>, windows: Record<string, ProviderWindow> = {}) {
   const entry = createEntry(account);
   const { attempt, call, enter, inBrowser, isSigningIn, welcome } = entry;

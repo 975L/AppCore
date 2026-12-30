@@ -1,3 +1,11 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 import { type ReactNode, useEffect, useEffectEvent } from "react";
 import { Pressable, StyleSheet, Text, type TextStyle } from "react-native";
 import Animated, { FadeIn, FadeOut, ZoomIn } from "react-native-reanimated";
@@ -23,7 +31,7 @@ type Props = {
   onDone: () => void;
 };
 
-// The way in: the logo grows in, then the name of the app, its tagline and its pitch, before the first screen; a touch skips it. Reanimated leaves its moves out by itself on a phone asked for less motion
+// Intro showing logo, name, tagline and pitch before the first screen, skipped by a touch, Reanimated honouring reduced motion
 export function Placard({ logo, words, colors, fonts = {}, duration = 4000, onDone }: Props) {
   // The latest onDone is called without the wait starting again each time the app gives a new one
   const leave = useEffectEvent(() => {

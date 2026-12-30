@@ -1,3 +1,11 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 // The code downloaded in the background, played by a test: whether one waits, and the restarts asked
 const listeners = new Set<(event: { context: { isUpdatePending: boolean } }) => void>();
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.7.1
+
+Parental gate before the site's pages on the children's sign-in
+
+- `sign-in-form`: `Gate` prop, a parental gate before the site's pages linked on the children's side (30/12/2026)
+- License header on every source file (30/12/2026)
+- Comments: shortened, one line each, in English (30/12/2026)
+- Development dependencies: patched versions forced on those `npm audit` reported (30/12/2026)
+
 ## v1.7.0
 
 Videos of a site played in the app, in landscape in full screen

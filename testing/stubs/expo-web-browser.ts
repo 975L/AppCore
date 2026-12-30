@@ -1,3 +1,11 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 type Result = { type: "success"; url: string } | { type: "cancel" };
 
 // What the member does on the site, as the test plays it: the address the app opened and where it waits to be sent back; "missing" on a phone without a browser to open a page in

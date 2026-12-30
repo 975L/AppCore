@@ -1,8 +1,16 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 import { Platform } from "react-native";
 
 import type { ProviderWindow } from "./sign-in.ts";
 
-// Google's window. On an iPhone it closes an app built without its scheme, so it only opens for the client ID this build carries, given by the app; never import it in an app made for children, out of which Google Play keeps it
+// Google's window, opened only with this build's client ID since iOS crashes without its scheme, never imported in an app for children
 export const googleWindow = (builtIosClientId: () => string): ProviderWindow => ({
   opens: (provider) =>
     "ios" === Platform.OS ? "" !== builtIosClientId() && builtIosClientId() === provider.iosClientId : provider.android,
