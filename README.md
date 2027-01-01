@@ -224,7 +224,7 @@ export const t = createTranslator(words, "fr", choice.get);
 t("greeting", { name: "Ada" }); // "Hello {name}" gives "Hello Ada"
 ```
 
-- `createLanguageChoice(languages, storageKey)` starts in the phone's language, the first of the list when the app does not speak it, then keeps the one chosen: `get()`, `use()` in a component, `choose(language)`, and `loaded`, settled once the earlier choice was read
+- `createLanguageChoice(languages, storageKey)` starts in the phone's language, English when the app does not speak it, or the first of the list for an app without English, then keeps the one chosen: `get()`, `use()` in a component, `choose(language)`, and `loaded`, settled once the earlier choice was read
 - A Norwegian phone answers `nb` or `nn`: both are given an app's `no`
 - An app without a choice of its own takes `phoneLanguage(languages)` alone
 - `createTranslator(words, fallback, language)` gives the fallback's word for a missing one; a third argument of `t` says a word in another language

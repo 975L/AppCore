@@ -14,7 +14,7 @@ import { createStore } from "./store.ts";
 // Norwegian phones answer Bokmål or Nynorsk, where the words of an app and the catalogues of its site are named "no"
 const written: Readonly<Record<string, string>> = { nb: "no", nn: "no" };
 
-// The first of the phone's languages the app speaks, the app's first one otherwise
+// The first of the phone's languages the app speaks, English otherwise, or the app's first one when it has no English
 export function pickLanguage<L extends string>(languages: readonly L[], codes: readonly (string | null | undefined)[]): L {
   for (const code of codes) {
     const base = (code ?? "").split(/[-_]/)[0]?.toLowerCase();
@@ -24,7 +24,7 @@ export function pickLanguage<L extends string>(languages: readonly L[], codes: r
     }
   }
 
-  const [first] = languages;
+  const first = languages.find((language) => "en" === language) ?? languages[0];
   if (undefined === first) {
     throw new Error("No language given");
   }

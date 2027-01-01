@@ -21,10 +21,11 @@ beforeEach(() => {
   phone.languages = ["fr"];
 });
 
-test("picks the first of the phone's languages the app speaks, its own first one otherwise", () => {
+test("picks the first of the phone's languages the app speaks, English then its own first one otherwise", () => {
   assert.equal(pickLanguage(languages, ["de", "es-MX", "en"]), "es");
   assert.equal(pickLanguage(languages, ["EN_us"]), "en");
-  assert.equal(pickLanguage(languages, ["de", null, undefined]), "fr");
+  assert.equal(pickLanguage(languages, ["de", null, undefined]), "en");
+  assert.equal(pickLanguage(["fr", "es"], ["de"]), "fr");
   assert.equal(pickLanguage(["en", "fr"], []), "en");
   assert.throws(() => pickLanguage([], ["fr"]), /No language given/);
 

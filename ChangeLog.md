@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.7.3
+
+English for a phone whose language the app does not speak
+
+- `language`: a phone speaking none of the app's languages given English, when the app has it, no longer the app's first language (01/01/2027)
+- CI action bumped: codeql-action v4.39.7 (01/01/2027)
+
 ## v1.7.2
 
 Norwegian phones given the app's Norwegian
